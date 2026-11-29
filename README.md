@@ -15,7 +15,7 @@ Sisnov: o que os dados mostram, o que deixam de fora e o que dá para fazer.
 
 ## 1. As partes do projeto
 
-O projeto tem quatro partes. Cada uma fica numa pasta, tem o seu README e funciona sozinha:
+O projeto tem cinco partes. Cada uma fica numa pasta, tem o seu README e funciona sozinha:
 quem quiser reproduzir ou reaproveitar só uma delas copia só aquela pasta.
 
 | Pasta | O que é | Tecnologia | Para reproduzir |
@@ -24,8 +24,9 @@ quem quiser reproduzir ou reaproveitar só uma delas copia só aquela pasta.
 | [`mapa-campinas/`](mapa-campinas/) | Mapa interativo dos seis distritos de saúde, em tons de amarelo | HTML + D3 + GeoJSON; Python para os polígonos | [README](mapa-campinas/README.md) |
 | [`caminho-do-dado/`](caminho-do-dado/) | Tabuleiro: o caminho de uma notificação, do atendimento ao painel, e onde o caso pode se perder | HTML + CSV | [README](caminho-do-dado/README.md) |
 | [`girassol-dss/`](girassol-dss/) | Girassol dos determinantes sociais da saúde: o que a ficha registra sobre a vida das mulheres | HTML + CSV | [README](girassol-dss/README.md) |
+| [`analises-datasus/`](analises-datasus/) | Comparações com os microdados do DATASUS: internações, óbitos, estado de SP, Brasil e outras cidades | Notebooks Python (Colab) | [README](analises-datasus/README.md) |
 
-O **site** junta as quatro partes numa página com abas, na ordem da apresentação: a história
+O **site** junta as cinco partes numa página com abas, na ordem da apresentação: a história
 (vídeo, mapa, linha do tempo, quem aparece e o que os dados não mostram), o caminho do dado,
 os determinantes, as comparações, os 7 princípios e as recomendações.
 
@@ -47,7 +48,8 @@ trazer-a-luz/
 ├── visualizacao-girassois/  # parte 1: vídeo e sonificação
 ├── mapa-campinas/           # parte 2: mapa dos distritos
 ├── caminho-do-dado/         # parte 3: tabuleiro
-└── girassol-dss/            # parte 4: girassol dos determinantes
+├── girassol-dss/            # parte 4: girassol dos determinantes
+└── analises-datasus/        # parte 5: notebooks e resultados das comparações com o DATASUS
 ```
 
 ### Como o site usa cada pasta
@@ -59,6 +61,7 @@ O `montar_site.py` lê as pastas e escreve o `index.html` da raiz:
 | Aba "O caminho do dado" (página, estilos e textos das casas) | `caminho-do-dado/index.html` e `casas.csv` |
 | Aba "Determinantes" (página, estilos e textos das partes) | `girassol-dss/index.html` e `determinantes.csv` |
 | Polígonos e números do mapa | `mapa-campinas/dados/` |
+| Cartões 7 a 12 da aba "Comparações" | `analises-datasus/resultados/resultados_02.json` e `resultados_03.json` |
 | Gráfico mensal e de raça/cor | `site/dados_planilha.json`, extraído de `visualizacao-girassois/dados/Painel_Violencias_Campinas_filtrado.xlsx` |
 | Vídeo | `midia/girassois_sonificacao.mp4`; se o arquivo não existir, o site usa o [YouTube](https://www.youtube.com/watch?v=OEnffoy4wes) |
 | PDFs citados (boletim, ficha) | ficam nas pastas das partes e o site aponta para lá |

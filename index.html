@@ -832,8 +832,8 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   <section class="chap short" data-tone="0">
     <div class="wrap">
       <div class="cmp-intro">
-        <div><span class="tag">lado a lado</span><h2>Colocando lado a lado</h2><p class="lead">Comparamos as notificações com a população dos distritos, o Censo, recortes de idade, o calendário, os homens e o Brasil. Cada comparação traz a sua ressalva.</p></div>
-        <p class="muted" style="font-size:15px">Todas as comparações usam dados públicos já citados. As que dependem de uma nova extração estão no fim da página.</p>
+        <div><span class="tag">lado a lado</span><h2>Colocando lado a lado</h2><p class="lead">Comparamos as notificações com a população dos distritos, o Censo, recortes de idade, o calendário, os homens, o Brasil, outros sistemas de saúde (internações e óbitos) e outras cidades. Cada comparação traz a sua ressalva.</p></div>
+        <p class="muted" style="font-size:15px">Os seis primeiros cartões usam a planilha do painel e os boletins. Os seis seguintes usam microdados públicos do DATASUS (Sinan, SIH e SIM), processados nos notebooks da pasta analises-datasus. O que ainda depende de nova extração está no fim da página.</p>
       </div>
       <div class="cmp-grid" id="cmp-grid"></div>
       <div class="card" style="margin-top:28px"><h3 style="margin-bottom:12px">Comparações que pedem nova extração</h3><ul class="todo-cmp" id="todo-cmp"></ul></div>
@@ -1500,8 +1500,9 @@ cmpCard('Sexo e Brasil', 'Mulheres × homens, Campinas × Brasil', ch => {
   svg.append('rect').attr('x',xs(b.tentMulheres)).attr('y',30).attr('width',xs(tot)-xs(b.tentMulheres)).attr('height',34).attr('fill','#a8998a').attr('rx',3);
   svg.append('text').attr('class','lbl').attr('x',m).attr('y',84).text(`Mulheres ${NF.format(b.tentMulheres)} (${P1(b.tentMulheres/tot)})`);
   svg.append('text').attr('class','lbl m').attr('x',m).attr('y',102).text(`Homens ${NF.format(b.tentHomens)} (${P1(b.tentHomens/tot)})`);
+  const obF = DATASUS ? Math.round(DATASUS.r02.perfil_sexo.find(d => d.index === 'Óbitos (SIM)').Campinas) : null;
   svg.append('text').attr('class','lbl m').attr('x',m).attr('y',128).style('font-size','12px').text('Óbitos por suicídio: maiores entre homens');
-  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',145).style('font-size','12px').text('(dado do SIM a extrair)');
+  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',145).style('font-size','12px').text(obF != null ? `(em Campinas, ${obF}% dos óbitos são de mulheres)` : '(dado do SIM a extrair)');
   const ox = 2*m + half; svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',ox).attr('y',16).text('Faixa etária das tentativas');
   const yb = d3.scaleLinear().domain([0,80]).range([h-30, 40]), bw = Math.min(34, half/6);
   [['10–19',0],['20–59',1]].forEach(([k,i]) => {
@@ -1513,12 +1514,151 @@ cmpCard('Sexo e Brasil', 'Mulheres × homens, Campinas × Brasil', ch => {
     svg.append('text').attr('class','lbl m').attr('x',gx + bw + 2).attr('y',h-12).attr('text-anchor','middle').text(k + ' anos');
   });
 }, 'Mulheres são 70,6% das tentativas notificadas, mas os homens morrem mais por suicídio: tentativa e óbito contam histórias diferentes. Por idade, Campinas se parece com o Brasil (vinho: Campinas; cinza: Brasil).', 'Boletim SISNOV nº 18 (ambos os sexos, residentes), que cita o Boletim Epidemiológico nº 33 do Ministério da Saúde (Brasil, 2010–2019).');
+const DATASUS = {"r02":{"anos_comuns":[2022,2023,2024],"painel_vs_sinan":[{"ano":2017,"painel":259,"sinan_notif_campinas":272,"sinan_resid_campinas":273,"painel_%_do_sinan":95.2},{"ano":2018,"painel":315,"sinan_notif_campinas":328,"sinan_resid_campinas":340,"painel_%_do_sinan":96.0},{"ano":2019,"painel":208,"sinan_notif_campinas":207,"sinan_resid_campinas":221,"painel_%_do_sinan":100.5},{"ano":2020,"painel":195,"sinan_notif_campinas":147,"sinan_resid_campinas":172,"painel_%_do_sinan":132.7},{"ano":2021,"painel":309,"sinan_notif_campinas":308,"sinan_resid_campinas":322,"painel_%_do_sinan":100.3},{"ano":2022,"painel":433,"sinan_notif_campinas":381,"sinan_resid_campinas":404,"painel_%_do_sinan":113.6},{"ano":2023,"painel":723,"sinan_notif_campinas":732,"sinan_resid_campinas":736,"painel_%_do_sinan":98.8},{"ano":2024,"painel":792,"sinan_notif_campinas":803,"sinan_resid_campinas":808,"painel_%_do_sinan":98.6},{"ano":2025,"painel":843,"sinan_notif_campinas":929,"sinan_resid_campinas":923,"painel_%_do_sinan":90.7}],"piramide":[{"index":"Mulheres","Notificações (Sinan)":1948,"Internações SUS (SIH)":74,"Óbitos (SIM)":58,"notificações por óbito":33.6,"internações por óbito":1.3},{"index":"Homens","Notificações (Sinan)":847,"Internações SUS (SIH)":68,"Óbitos (SIM)":190,"notificações por óbito":4.5,"internações por óbito":0.4}],"perfil_sexo":[{"index":"Notificações (Sinan)","Campinas":69.7,"Estado de SP":68.9},{"index":"Internações SUS (SIH)","Campinas":52.1,"Estado de SP":52.7},{"index":"Óbitos (SIM)","Campinas":23.4,"Estado de SP":21.6}],"indice":{"Mulheres residentes em Campinas":[{"ano":2017,"notificações":273,"óbitos":12},{"ano":2018,"notificações":340,"óbitos":18},{"ano":2019,"notificações":221,"óbitos":23},{"ano":2020,"notificações":172,"óbitos":22},{"ano":2021,"notificações":322,"óbitos":22},{"ano":2022,"notificações":404,"óbitos":17},{"ano":2023,"notificações":736,"óbitos":20},{"ano":2024,"notificações":808,"óbitos":21},{"ano":2025,"notificações":923,"óbitos":18}],"Mulheres residentes no estado de SP":[{"ano":2017,"notificações":11051,"óbitos":475},{"ano":2018,"notificações":15061,"óbitos":463},{"ano":2019,"notificações":20239,"óbitos":511},{"ano":2020,"notificações":15484,"óbitos":539},{"ano":2021,"notificações":20692,"óbitos":579},{"ano":2022,"notificações":25068,"óbitos":606},{"ano":2023,"notificações":32213,"óbitos":615},{"ano":2024,"notificações":32551,"óbitos":587},{"ano":2025,"notificações":37678,"óbitos":576}]},"municipios":{"anos":[2023,2024,2025],"tabela":[{"index":"352900","nome":"Marília - SP","pop":123761,"notif":1353,"obitos":26.0,"tx_notif":364.41,"tx_obito":7.0,"posição":1},{"index":"354980","nome":"São José do Rio Preto - SP","pop":251171,"notif":2184,"obitos":23.0,"tx_notif":289.84,"tx_obito":3.05,"posição":2},{"index":"354870","nome":"São Bernardo do Campo - SP","pop":425380,"notif":3233,"obitos":31.0,"tx_notif":253.34,"tx_obito":2.43,"posição":3},{"index":"350160","nome":"Americana - SP","pop":122745,"notif":839,"obitos":14.0,"tx_notif":227.84,"tx_obito":3.8,"posição":4},{"index":"355410","nome":"Taubaté - SP","pop":161136,"notif":1089,"obitos":10.0,"tx_notif":225.28,"tx_obito":2.07,"posição":5},{"index":"354990","nome":"São José dos Campos - SP","pop":361695,"notif":2403,"obitos":38.0,"tx_notif":221.46,"tx_obito":3.5,"posição":6},{"index":"351300","nome":"Cotia - SP","pop":141470,"notif":842,"obitos":13.0,"tx_notif":198.39,"tx_obito":3.06,"posição":7},{"index":"350280","nome":"Araçatuba - SP","pop":104936,"notif":617,"obitos":11.0,"tx_notif":195.99,"tx_obito":3.49,"posição":8},{"index":"351907","nome":"Hortolândia - SP","pop":119320,"notif":699,"obitos":9.0,"tx_notif":195.27,"tx_obito":2.51,"posição":9},{"index":"354140","nome":"Presidente Prudente - SP","pop":117807,"notif":677,"obitos":15.0,"tx_notif":191.56,"tx_obito":4.24,"posição":10},{"index":"352440","nome":"Jacareí - SP","pop":124407,"notif":680,"obitos":15.0,"tx_notif":182.2,"tx_obito":4.02,"posição":11},{"index":"351380","nome":"Diadema - SP","pop":205610,"notif":1034,"obitos":12.0,"tx_notif":167.63,"tx_obito":1.95,"posição":12},{"index":"353870","nome":"Piracicaba - SP","pop":218529,"notif":1069,"obitos":24.0,"tx_notif":163.06,"tx_obito":3.66,"posição":13},{"index":"355240","nome":"Sumaré - SP","pop":142947,"notif":681,"obitos":14.0,"tx_notif":158.8,"tx_obito":3.26,"posição":14},{"index":"355030","nome":"São Paulo - SP","pop":6065304,"notif":28806,"obitos":131.0,"tx_notif":158.31,"tx_obito":0.72,"posição":15},{"index":"352250","nome":"Itapevi - SP","pop":119097,"notif":510,"obitos":14.0,"tx_notif":142.74,"tx_obito":3.92,"posição":16},{"index":"351880","nome":"Guarulhos - SP","pop":670962,"notif":2839,"obitos":44.0,"tx_notif":141.04,"tx_obito":2.19,"posição":17},{"index":"355280","nome":"Taboão da Serra - SP","pop":143818,"notif":600,"obitos":4.0,"tx_notif":139.06,"tx_obito":0.93,"posição":18},{"index":"350950","nome":"Campinas - SP","pop":596034,"notif":2467,"obitos":59.0,"tx_notif":137.97,"tx_obito":3.3,"posição":19},{"index":"354390","nome":"Rio Claro - SP","pop":104303,"notif":424,"obitos":15.0,"tx_notif":135.5,"tx_obito":4.79,"posição":20},{"index":"350600","nome":"Bauru - SP","pop":195826,"notif":785,"obitos":23.0,"tx_notif":133.62,"tx_obito":3.92,"posição":21},{"index":"352590","nome":"Jundiaí - SP","pop":229485,"notif":904,"obitos":14.0,"tx_notif":131.31,"tx_obito":2.03,"posição":22},{"index":"353060","nome":"Mogi das Cruzes - SP","pop":234320,"notif":911,"obitos":23.0,"tx_notif":129.59,"tx_obito":3.27,"posição":23},{"index":"355100","nome":"São Vicente - SP","pop":171175,"notif":660,"obitos":22.0,"tx_notif":128.52,"tx_obito":4.28,"posição":24},{"index":"350570","nome":"Barueri - SP","pop":165416,"notif":617,"obitos":20.0,"tx_notif":124.33,"tx_obito":4.03,"posição":25},{"index":"352940","nome":"Mauá - SP","pop":216913,"notif":805,"obitos":14.0,"tx_notif":123.71,"tx_obito":2.15,"posição":26},{"index":"350320","nome":"Araraquara - SP","pop":126052,"notif":446,"obitos":21.0,"tx_notif":117.94,"tx_obito":5.55,"posição":27},{"index":"355250","nome":"Suzano - SP","pop":158839,"notif":560,"obitos":9.0,"tx_notif":117.52,"tx_obito":1.89,"posição":28},{"index":"354780","nome":"Santo André - SP","pop":393723,"notif":1372,"obitos":22.0,"tx_notif":116.16,"tx_obito":1.86,"posição":29},{"index":"354850","nome":"Santos - SP","pop":228881,"notif":780,"obitos":25.0,"tx_notif":113.6,"tx_obito":3.64,"posição":30},{"index":"355220","nome":"Sorocaba - SP","pop":374050,"notif":1242,"obitos":50.0,"tx_notif":110.68,"tx_obito":4.46,"posição":31},{"index":"352690","nome":"Limeira - SP","pop":149808,"notif":493,"obitos":16.0,"tx_notif":109.7,"tx_obito":3.56,"posição":32},{"index":"351500","nome":"Embu das Artes - SP","pop":130061,"notif":415,"obitos":2.0,"tx_notif":106.36,"tx_obito":0.51,"posição":33},{"index":"354340","nome":"Ribeirão Preto - SP","pop":366324,"notif":1110,"obitos":43.0,"tx_notif":101.0,"tx_obito":3.91,"posição":34},{"index":"351870","nome":"Guarujá - SP","pop":149505,"notif":340,"obitos":15.0,"tx_notif":75.81,"tx_obito":3.34,"posição":35},{"index":"352050","nome":"Indaiatuba - SP","pop":130849,"notif":285,"obitos":12.0,"tx_notif":72.6,"tx_obito":3.06,"posição":36},{"index":"353440","nome":"Osasco - SP","pop":382137,"notif":780,"obitos":34.0,"tx_notif":68.04,"tx_obito":2.97,"posição":37},{"index":"351060","nome":"Carapicuíba - SP","pop":201050,"notif":399,"obitos":9.0,"tx_notif":66.15,"tx_obito":1.49,"posição":38},{"index":"352310","nome":"Itaquaquecetuba - SP","pop":188994,"notif":324,"obitos":2.0,"tx_notif":57.14,"tx_obito":0.35,"posição":39},{"index":"351620","nome":"Franca - SP","pop":181647,"notif":302,"obitos":15.0,"tx_notif":55.42,"tx_obito":2.75,"posição":40},{"index":"354890","nome":"São Carlos - SP","pop":130886,"notif":158,"obitos":15.0,"tx_notif":40.24,"tx_obito":3.82,"posição":41},{"index":"354100","nome":"Praia Grande - SP","pop":183937,"notif":134,"obitos":20.0,"tx_notif":24.28,"tx_obito":3.62,"posição":42}]},"frases":["Em 2022–2024, para cada óbito de mulher por suicídio em Campinas houve 34 notificações e 1,3 internações no SUS. Entre homens: 4,5 notificações por óbito.","Mulheres são 70% das notificações e 23% dos óbitos em Campinas.","No estado de SP, as notificações de mulheres foram de 11.051 (2017) para 37.678 (2025); os óbitos, de 475 para 576.","Entre 42 municípios paulistas grandes, a taxa de notificação varia 15 vezes; a de óbito, 20 vezes."]},"r03":{"campos_ignorados":[{"index":"Local de ocorrência","Campinas":3.8,"Estado de SP":5.1,"Brasil":6.2},{"index":"Raça/cor","Campinas":6.1,"Estado de SP":4.7,"Brasil":6.4},{"index":"Situação conjugal","Campinas":26.8,"Estado de SP":16.1,"Brasil":20.1},{"index":"Deficiência/transtorno","Campinas":34.4,"Estado de SP":14.8,"Brasil":17.8},{"index":"Escolaridade","Campinas":35.2,"Estado de SP":30.2,"Brasil":35.9},{"index":"Identidade de gênero","Campinas":38.4,"Estado de SP":32.8,"Brasil":36.9},{"index":"Ocorreu outras vezes?","Campinas":39.0,"Estado de SP":17.7,"Brasil":20.3},{"index":"Orientação sexual","Campinas":40.4,"Estado de SP":25.6,"Brasil":30.8}],"outras_vezes_por_ano":[{"ano":2017,"Campinas":25.0,"Estado de SP":23.5,"Brasil":22.4},{"ano":2018,"Campinas":32.9,"Estado de SP":23.5,"Brasil":22.1},{"ano":2019,"Campinas":44.0,"Estado de SP":22.2,"Brasil":21.1},{"ano":2020,"Campinas":33.3,"Estado de SP":20.7,"Brasil":22.4},{"ano":2021,"Campinas":62.0,"Estado de SP":20.6,"Brasil":22.7},{"ano":2022,"Campinas":49.3,"Estado de SP":18.0,"Brasil":21.3},{"ano":2023,"Campinas":37.6,"Estado de SP":15.2,"Brasil":19.3},{"ano":2024,"Campinas":32.0,"Estado de SP":14.4,"Brasil":19.4},{"ano":2025,"Campinas":40.3,"Estado de SP":13.4,"Brasil":17.3}],"intencao_internacao_n":[{"intenção registrada":"autoprovocada (X60–X84)","F":42,"M":36},{"intenção registrada":"acidental (X40–X49)","F":5,"M":1},{"intenção registrada":"indeterminada (Y10–Y34)","F":4,"M":7},{"intenção registrada":"outra causa externa","F":156,"M":181},{"intenção registrada":"nenhuma causa registrada","F":15,"M":23}],"intencao_internacao_pct":[{"intenção registrada":"autoprovocada (X60–X84)","F":18.9,"M":14.5},{"intenção registrada":"acidental (X40–X49)","F":2.3,"M":0.4},{"intenção registrada":"indeterminada (Y10–Y34)","F":1.8,"M":2.8},{"intenção registrada":"outra causa externa","F":70.3,"M":73.0},{"intenção registrada":"nenhuma causa registrada","F":6.8,"M":9.3}],"indeterminadas":[{"sexo":"Mulheres","Campinas: suicídios":173,"Campinas: indeterminadas":141,"Campinas: indet. por 100 suicídios":81.5,"SP: indet. por 100 suicídios":181.9},{"sexo":"Homens","Campinas: suicídios":532,"Campinas: indeterminadas":601,"Campinas: indet. por 100 suicídios":113.0,"SP: indet. por 100 suicídios":175.1}],"sinan_brasil_por_ano":[{"ano":2017,"F":46440,"I":11,"M":21750,"total":68201,"% mulheres":68.1},{"ano":2018,"F":61532,"I":8,"M":27732,"total":89272,"% mulheres":68.9},{"ano":2019,"F":90313,"I":18,"M":36347,"total":126678,"% mulheres":71.3},{"ano":2020,"F":67155,"I":20,"M":30115,"total":97290,"% mulheres":69.0},{"ano":2021,"F":81471,"I":18,"M":34780,"total":116269,"% mulheres":70.1},{"ano":2022,"F":98419,"I":27,"M":41710,"total":140156,"% mulheres":70.2},{"ano":2023,"F":127115,"I":47,"M":55285,"total":182447,"% mulheres":69.7},{"ano":2024,"F":131867,"I":42,"M":58017,"total":189926,"% mulheres":69.4},{"ano":2025,"F":156011,"I":43,"M":69022,"total":225076,"% mulheres":69.3}]}};   // vem de analises-datasus/resultados/*.json
+/* ---------- comparações com os microdados do DATASUS (pasta analises-datasus) ---------- */
+const DS = DATASUS;
+if(DS){
+  const r2 = DS.r02, r3 = DS.r03, A = r2.anos_comuns, per = A[0] + '–' + A[A.length-1];
+  const pir = Object.fromEntries(r2.piramide.map(d => [d.index, d]));
+  const perfil = Object.fromEntries(r2.perfil_sexo.map(d => [d.index, d]));
+  const COR_F = 'var(--wine)', COR_C = '#2F4A66', COR_N = '#a8998a';
+  const base = (ch, h) => { const w = ch.clientWidth; const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove(); return [svg, w]; };
+  const rotFim = (svg, itens, x, h, mt, mb) => {   // rótulos no fim das linhas, sem sobrepor
+    itens.sort((a,b) => a[0]-b[0]); let ult = -1e9;
+    itens.forEach(([y, t]) => { const yy = Math.max(y, ult + 15); ult = yy; svg.append('text').attr('class','lbl').attr('x',x).attr('y',Math.min(yy, h-mb)+4).text(t); });
+  };
+
+  // 7. pirâmide
+  cmpCard('Outros sistemas', 'Notificações, internações e óbitos: o que cada sistema enxerga', ch => {
+    if(!ch.clientWidth) return;
+    const niveis = [['Notificações (Sinan)','notificações'],['Internações SUS (SIH)','internações no SUS'],['Óbitos (SIM)','óbitos']];
+    const grupos = ['Mulheres','Homens'], rowH = 26, m = {t:2, r:62, l:128};
+    const [svg, w] = base(ch, m.t + grupos.length*(22 + niveis.length*rowH + 14));
+    const x = d3.scaleLinear().domain([0, d3.max(grupos, g => pir[g]['Notificações (Sinan)'])]).range([m.l, w-m.r]);
+    let y = m.t;
+    grupos.forEach(g => {
+      svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',0).attr('y',y+14).text(`${g}: ${NF1.format(pir[g]['notificações por óbito'])} notificações por óbito`);
+      y += 22;
+      niveis.forEach(([k, rot]) => {
+        const v = pir[g][k];
+        svg.append('text').attr('class','lbl m').attr('x',m.l-8).attr('y',y+rowH/2+4).attr('text-anchor','end').text(rot);
+        svg.append('rect').attr('x',m.l).attr('y',y+5).attr('width',Math.max(2, x(v)-m.l)).attr('height',rowH-10).attr('rx',3).attr('fill', g === 'Mulheres' ? COR_F : COR_N);
+        svg.append('text').attr('class','lbl').attr('x',Math.max(m.l+2, x(v))+6).attr('y',y+rowH/2+4).text(NF.format(v));
+        y += rowH;
+      });
+      y += 14;
+    });
+  }, `Entre ${A[0]} e ${A[A.length-1]}, para cada mulher de Campinas que morreu por suicídio houve ${NF1.format(pir.Mulheres['notificações por óbito'])} notificações de lesão autoprovocada e ${NF1.format(pir.Mulheres['internações por óbito'])} internação no SUS com essa causa registrada. Entre os homens, ${NF1.format(pir.Homens['notificações por óbito'])} notificações por óbito. Mulheres são ${NF.format(Math.round(perfil['Notificações (Sinan)'].Campinas))}% das notificações e ${NF.format(Math.round(perfil['Óbitos (SIM)'].Campinas))}% dos óbitos: tentativa e morte contam histórias diferentes.`,
+  'Residentes de Campinas. Sinan: lesão autoprovocada; SIH/SUS: X60–X84 em qualquer diagnóstico, só rede SUS; SIM: causa básica X60–X84. Os sistemas não se cruzam: são volumes de registros, não pessoas. Notebook 02 (analises-datasus).');
+
+  // 8. estado de SP: notificações × óbitos
+  const sp = r2.indice['Mulheres residentes no estado de SP'], cp = r2.indice['Mulheres residentes em Campinas'];
+  const br = r3.sinan_brasil_por_ano, ult = sp[sp.length-1].ano;
+  const media = (arr, k, anos) => Math.round(d3.mean(arr.filter(d => anos.includes(d.ano)), d => d[k]));
+  const ini3 = sp.slice(0,3).map(d => d.ano), fim3 = sp.slice(-3).map(d => d.ano);
+  cmpCard('Mais notificação', 'No estado de SP, notificações e óbitos de mulheres', ch => {
+    if(!ch.clientWidth) return;
+    const h = 230, m = {t:16, r:132, b:26, l:40}; const [svg, w] = base(ch, h);
+    const series = [['notificações', COR_F], ['óbitos', COR_N]].map(([k, c]) => ({k, c, v: sp.map(d => ({a:d.ano, i:100*d[k]/sp[0][k]}))}));
+    const x = d3.scalePoint().domain(sp.map(d => d.ano)).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(series, s => d3.max(s.v, d => d.i))*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t); });
+    sp.forEach((d,i) => { if(w > 520 || i % 2 === 0) ax.append('text').attr('x',x(d.ano)).attr('y',h-7).attr('text-anchor','middle').text(d.ano); });
+    svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(100)).attr('y2',y(100)).attr('stroke','var(--muted)').attr('stroke-dasharray','4 3');
+    series.forEach(s => { svg.append('path').attr('d', d3.line().x(d => x(d.a)).y(d => y(d.i))(s.v)).attr('fill','none').attr('stroke',s.c).attr('stroke-width',2.5);
+      s.v.forEach(d => svg.append('circle').attr('cx',x(d.a)).attr('cy',y(d.i)).attr('r',3.5).attr('fill',s.c)); });
+    rotFim(svg, series.map(s => [y(s.v[s.v.length-1].i), `${s.k}: ×${NF1.format(s.v[s.v.length-1].i/100)}`]), w-m.r+8, h, m.t, m.b);
+    svg.append('text').attr('class','lbl m').attr('x',m.l).attr('y',m.t-4).style('font-size','11.5px').text(`índice (${sp[0].ano} = 100)`);
+  }, `De ${sp[0].ano} a ${ult}, as notificações de mulheres no estado foram de ${NF.format(sp[0]['notificações'])} para ${NF.format(sp[sp.length-1]['notificações'])} (${NF1.format(sp[sp.length-1]['notificações']/sp[0]['notificações'])} vezes); os óbitos por suicídio, de ${NF.format(sp[0]['óbitos'])} para ${NF.format(sp[sp.length-1]['óbitos'])} (${NF1.format(sp[sp.length-1]['óbitos']/sp[0]['óbitos'])} vez). No Brasil, as notificações de mulheres cresceram ${NF1.format(br[br.length-1].F/br[0].F)} vezes. Em Campinas, a média anual foi de ${NF.format(media(cp,'notificações',ini3))} notificações (${ini3[0]}–${ini3[2]}) para ${NF.format(media(cp,'notificações',fim3))} (${fim3[0]}–${fim3[2]}), e a de óbitos, de ${NF.format(media(cp,'óbitos',ini3))} para ${NF.format(media(cp,'óbitos',fim3))}. O aumento de Campinas acompanha o do estado e o do país; boa parte dele deve vir de mais notificação, e não só de mais casos.`,
+  `Sinan e SIM, mulheres residentes. ${ult} ainda é preliminar nos dois sistemas. Notebook 02 (analises-datasus).`);
+
+  // 9. municípios
+  const T = r2.municipios.tabela, cpn = T.find(d => d.index === '350950'), An = r2.municipios.anos;
+  const GSP = new Set(['355030','351880','354870','351380','351300','352250','355280','350570','352940','351500','354780','353440','351060','352310','353060','355250']);
+  const cv = v => d3.deviation(v) / d3.mean(v), fora = T.filter(d => !GSP.has(d.index));
+  const cvN = cv(fora.map(d => d.tx_notif)), cvO = cv(fora.map(d => d.tx_obito));
+  const tmax = T.reduce((a,b) => b.tx_notif > a.tx_notif ? b : a), tmin = T.reduce((a,b) => b.tx_notif < a.tx_notif ? b : a), cap = T.find(d => d.index === '355030');
+  const nome = d => d.nome.replace(' - SP','');
+  cmpCard('Outras cidades', `Cidades paulistas com 100 mil mulheres ou mais, ${An[0]}–${An[An.length-1]}`, ch => {
+    if(!ch.clientWidth) return;
+    const h = 270, m = {t:14, r:16, b:38, l:44}; const [svg, w] = base(ch, h);
+    const x = d3.scaleLinear().domain([0, d3.max(T, d => d.tx_obito)*1.08]).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(T, d => d.tx_notif)*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t); });
+    x.ticks(5).forEach(t => ax.append('text').attr('x',x(t)).attr('y',h-m.b+16).attr('text-anchor','middle').text(NF.format(t)));
+    ax.append('text').attr('x',w-m.r).attr('y',h-4).attr('text-anchor','end').text('óbitos por 100 mil mulheres/ano →');
+    ax.append('text').attr('x',m.l).attr('y',m.t-2).text('↑ notificações por 100 mil mulheres/ano');
+    T.slice().sort((a,b) => (a === cpn) - (b === cpn)).forEach(d => {
+      const c = svg.append('circle').attr('cx',x(d.tx_obito)).attr('cy',y(d.tx_notif)).attr('r', d === cpn ? 7 : 4.5)
+        .attr('fill', d === cpn ? COR_F : COR_N).attr('stroke','var(--paper)').attr('stroke-width',1.5);
+      c.append('title').text(`${nome(d)}: ${NF1.format(d.tx_notif)} notificações e ${NF1.format(d.tx_obito)} óbitos por 100 mil mulheres/ano`);
+    });
+    [[cpn,'Campinas',700],[cap,'São Paulo',400],[tmax,nome(tmax),400],[tmin,nome(tmin),400]].forEach(([d,t,fw]) => { if(!d) return;
+      const xx = x(d.tx_obito), dir = xx > w*0.7 ? -1 : 1;
+      svg.append('text').attr('class','lbl').attr('font-weight',fw).style('font-size','12px').attr('x',xx + dir*9).attr('y',y(d.tx_notif)+4).attr('text-anchor', dir < 0 ? 'end' : 'start').text(t); });
+  }, `Campinas é a ${cpn.posição}ª de ${T.length} cidades em notificação: ${NF.format(Math.round(cpn.tx_notif))} por 100 mil mulheres por ano, perto da mediana (${NF.format(Math.round(d3.median(T, d => d.tx_notif)))}). A notificação vai de ${NF.format(Math.round(tmin.tx_notif))} (${nome(tmin)}) a ${NF.format(Math.round(tmax.tx_notif))} (${nome(tmax)}). Fora da Grande São Paulo, ela varia entre as cidades ${NF1.format(cvN/cvO)} vezes mais que a taxa de óbito, o que aponta para diferenças na rede que notifica, e não só no sofrimento. Na capital, a taxa de óbito (${NF1.format(cap.tx_obito)}) é uma das mais baixas, o que pode refletir mortes registradas como de intenção indeterminada (ver o último cartão).`,
+  'Sinan e SIM por município de residência; IBGE, Censo 2022 (mulheres). Taxas = média anual por 100 mil mulheres. Variação medida pelo coeficiente de variação. Passe o mouse sobre os pontos para ver cada cidade. Notebook 02 (analises-datasus).');
+
+  // 10. painel × Sinan
+  const PS = r2.painel_vs_sinan;
+  const exc = PS.filter(d => Math.abs(d.painel/d.sinan_notif_campinas - 1) > 0.05);
+  cmpCard('Painel × Sinan', 'O painel da Prefeitura e o Sinan contam o mesmo?', ch => {
+    if(!ch.clientWidth) return;
+    const h = 220, m = {t:14, r:84, b:26, l:40}; const [svg, w] = base(ch, h);
+    const x = d3.scalePoint().domain(PS.map(d => d.ano)).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(PS, d => Math.max(d.painel, d.sinan_notif_campinas))*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(NF.format(t)); });
+    PS.forEach((d,i) => { if(w > 520 || i % 2 === 0) ax.append('text').attr('x',x(d.ano)).attr('y',h-7).attr('text-anchor','middle').text(d.ano); });
+    const ser = [['painel','Painel', COR_F], ['sinan_notif_campinas','Sinan', COR_C]];
+    ser.forEach(([k,,c]) => { svg.append('path').attr('d', d3.line().x(d => x(d.ano)).y(d => y(d[k]))(PS)).attr('fill','none').attr('stroke',c).attr('stroke-width',2.5);
+      PS.forEach(d => svg.append('circle').attr('cx',x(d.ano)).attr('cy',y(d[k])).attr('r',3.5).attr('fill',c)); });
+    rotFim(svg, ser.map(([k,t]) => [y(PS[PS.length-1][k]), `${t}: ${NF.format(PS[PS.length-1][k])}`]), w-m.r+8, h, m.t, m.b);
+  }, `Na maior parte dos anos, os dois sistemas ficam a menos de 5% um do outro. As exceções são ${(l => l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.length-1] : l.join(''))(exc.map(d => `${d.ano} (${NF.format(d.painel)} no painel, ${NF.format(d.sinan_notif_campinas)} no Sinan)`))}. O mesmo fenômeno tem números diferentes conforme o sistema, a definição e a data da consulta. O último ano ainda é preliminar no Sinan.`,
+  'Mulheres notificadas em Campinas. Painel: violência principal tentativa de suicídio/suicídio. Sinan: lesão autoprovocada (inclui autolesão sem intenção suicida). Notebook 02 (analises-datasus).');
+
+  // 11. campos ignorados
+  const CI = r3.campos_ignorados, OV = r3.outras_vezes_por_ano, ov = CI.find(d => d.index === 'Ocorreu outras vezes?');
+  cmpCard('Qualidade do registro', 'Fichas de mulheres com o campo em branco ou "ignorado"', ch => {
+    if(!ch.clientWidth) return;
+    const rows = CI.slice().sort((a,b) => b.Campinas - a.Campinas), rowH = 28, m = {t:26, r:44, b:4, l:Math.min(162, Math.max(150, ch.clientWidth*0.45))};
+    const [svg, w] = base(ch, m.t + rows.length*rowH + m.b);
+    const x = d3.scaleLinear().domain([0, Math.max(50, d3.max(rows, d => Math.max(d.Campinas, d['Estado de SP'], d.Brasil)))]).range([m.l, w-m.r]);
+    const marca = (g, k, cx, cy) => k === 'Campinas' ? g.append('circle').attr('cx',cx).attr('cy',cy).attr('r',6).attr('fill',COR_F)
+      : k === 'Estado de SP' ? g.append('rect').attr('x',cx-5).attr('y',cy-5).attr('width',10).attr('height',10).attr('fill',COR_C)
+      : g.append('path').attr('d',`M${cx},${cy-6}L${cx+6},${cy}L${cx},${cy+6}L${cx-6},${cy}Z`).attr('fill',COR_N);
+    let lx = 0; ['Campinas','Estado de SP','Brasil'].forEach(k => { marca(svg, k, lx+6, 10); const tx = svg.append('text').attr('class','lbl m').attr('x',lx+16).attr('y',14).text(k); lx += 16 + tx.node().getComputedTextLength() + 18; });
+    rows.forEach((d,i) => {
+      const yy = m.t + i*rowH + rowH/2, vs = [d.Campinas, d['Estado de SP'], d.Brasil];
+      svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+4).attr('text-anchor','end').text(d.index);
+      svg.append('line').attr('x1',x(d3.min(vs))).attr('x2',x(d3.max(vs))).attr('y1',yy).attr('y2',yy).attr('stroke','var(--line)').attr('stroke-width',3);
+      ['Brasil','Estado de SP','Campinas'].forEach(k => marca(svg, k, x(d[k]), yy).append('title').text(`${k}: ${NF1.format(d[k])}%`));
+      svg.append('text').attr('class','lbl').style('font-size','12px').attr('x',x(d3.max(vs))+9).attr('y',yy+4).text(NF.format(Math.round(d.Campinas)) + '%');
+    });
+  }, `Campinas preenche bem local de ocorrência e raça/cor, mas deixa sem resposta mais campos que o estado. "Ocorreu outras vezes?", que registraria a tentativa anterior (o principal fator de risco), fica vazio em ${NF.format(Math.round(ov.Campinas))}% das fichas, contra ${NF.format(Math.round(ov['Estado de SP']))}% no estado e ${NF.format(Math.round(ov.Brasil))}% no Brasil. De ${OV[0].ano} a ${OV[OV.length-1].ano}, o estado melhorou (de ${NF1.format(OV[0]['Estado de SP'])}% para ${NF1.format(OV[OV.length-1]['Estado de SP'])}%) e Campinas não (de ${NF1.format(OV[0].Campinas)}% para ${NF1.format(OV[OV.length-1].Campinas)}%).`,
+  'Sinan, lesão autoprovocada, mulheres, por local de notificação, todos os anos somados. Branco e "ignorado" somados; "não se aplica" fica fora. Rótulo = Campinas. Notebook 03 (analises-datasus).');
+
+  // 12. intenção indeterminada
+  const IND = Object.fromEntries(r3.indeterminadas.map(d => [d.sexo, d]));
+  cmpCard('Óbitos incertos', 'Mortes de intenção indeterminada para cada 100 suicídios registrados', ch => {
+    if(!ch.clientWidth) return;
+    const est = ch.clientWidth < 500 ? 'SP' : 'Estado de SP';
+    const rows = [['Campinas · mulheres', IND.Mulheres['Campinas: indet. por 100 suicídios'], true], ['Campinas · homens', IND.Homens['Campinas: indet. por 100 suicídios']],
+                  [est + ' · mulheres', IND.Mulheres['SP: indet. por 100 suicídios'], true], [est + ' · homens', IND.Homens['SP: indet. por 100 suicídios']]];
+    const rowH = 34, m = {t:4, r:52, b:4, l:Math.min(178, Math.max(140, ch.clientWidth*0.42))}; const [svg, w] = base(ch, m.t + rows.length*rowH + m.b);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d[1])]).range([m.l, w-m.r]);
+    svg.append('line').attr('x1',x(100)).attr('x2',x(100)).attr('y1',0).attr('y2',m.t + rows.length*rowH).attr('stroke','var(--muted)').attr('stroke-dasharray','4 3');
+    rows.forEach(([t,v,f],i) => { const yy = m.t + i*rowH;
+      svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+rowH/2+4).attr('text-anchor','end').text(t);
+      svg.append('rect').attr('x',m.l).attr('y',yy+7).attr('width',x(v)-m.l).attr('height',rowH-14).attr('rx',3).attr('fill', f ? COR_F : COR_N);
+      svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',x(v)+6).attr('y',yy+rowH/2+4).text(NF.format(Math.round(v))); });
+  }, `Para cada 100 suicídios de mulheres registrados no estado de SP, houve ${NF.format(Math.round(IND.Mulheres['SP: indet. por 100 suicídios']))} mortes de intenção indeterminada; em Campinas, ${NF.format(Math.round(IND.Mulheres['Campinas: indet. por 100 suicídios']))}. São mortes por causas externas em que o atestado não definiu se houve acidente, agressão ou suicídio. Não dá para saber quantas foram suicídios, mas o número mostra que o registro de óbito, que costuma ser tratado como o dado mais firme, também é incerto.`,
+  'SIM, residentes, causa básica X60–X84 (suicídio) e Y10–Y34 (intenção indeterminada), todos os anos baixados somados. A linha tracejada marca 100. Notebook 03 (analises-datasus).');
+}
 const TODO_CMP = [
   ['Mulheres × homens por distrito, idade e raça', 'Mesmos filtros do painel, trocando o sexo para masculino.'],
-  ['Tentativas (SISNOV) × óbitos (SIM) de mulheres', 'TabNet do SIM, CID-10 X60–X84 e Y87.0, por ano, idade e raça.'],
   ['Taxa por 100 mil mulheres', 'População feminina por distrito e faixa etária (Censo 2022 / estimativas da SMS).'],
   ['Tentativa de suicídio × outras violências contra mulheres', 'Mesmo painel, violência principal "todas, exceto trabalho infantil", por distrito.'],
-  ['Campinas × cidades parecidas', 'Sinan nacional (TabNet/DATASUS) para municípios de porte semelhante.']
+  ['Internações por intoxicação e a intenção registrada', 'Refazer a seção 3 do notebook 03 com o recorte corrigido (sem picadas de animais peçonhentos nem efeitos adversos de remédio).']
 ];
 TODO_CMP.forEach(([t,s]) => { const li = el('li'); li.append(el('b',null,t), el('span','muted',s)); document.getElementById('todo-cmp').append(li); });
 

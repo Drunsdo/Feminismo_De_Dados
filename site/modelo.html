@@ -597,8 +597,8 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   <section class="chap short" data-tone="0">
     <div class="wrap">
       <div class="cmp-intro">
-        <div><span class="tag">lado a lado</span><h2>Colocando lado a lado</h2><p class="lead">Comparamos as notificações com a população dos distritos, o Censo, recortes de idade, o calendário, os homens e o Brasil. Cada comparação traz a sua ressalva.</p></div>
-        <p class="muted" style="font-size:15px">Todas as comparações usam dados públicos já citados. As que dependem de uma nova extração estão no fim da página.</p>
+        <div><span class="tag">lado a lado</span><h2>Colocando lado a lado</h2><p class="lead">Comparamos as notificações com a população dos distritos, o Censo, recortes de idade, o calendário, os homens, o Brasil, outros sistemas de saúde (internações e óbitos) e outras cidades. Cada comparação traz a sua ressalva.</p></div>
+        <p class="muted" style="font-size:15px">Os seis primeiros cartões usam a planilha do painel e os boletins. Os seis seguintes usam microdados públicos do DATASUS (Sinan, SIH e SIM), processados nos notebooks da pasta analises-datasus. O que ainda depende de nova extração está no fim da página.</p>
       </div>
       <div class="cmp-grid" id="cmp-grid"></div>
       <div class="card" style="margin-top:28px"><h3 style="margin-bottom:12px">Comparações que pedem nova extração</h3><ul class="todo-cmp" id="todo-cmp"></ul></div>
@@ -1255,8 +1255,9 @@ cmpCard('Sexo e Brasil', 'Mulheres × homens, Campinas × Brasil', ch => {
   svg.append('rect').attr('x',xs(b.tentMulheres)).attr('y',30).attr('width',xs(tot)-xs(b.tentMulheres)).attr('height',34).attr('fill','#a8998a').attr('rx',3);
   svg.append('text').attr('class','lbl').attr('x',m).attr('y',84).text(`Mulheres ${NF.format(b.tentMulheres)} (${P1(b.tentMulheres/tot)})`);
   svg.append('text').attr('class','lbl m').attr('x',m).attr('y',102).text(`Homens ${NF.format(b.tentHomens)} (${P1(b.tentHomens/tot)})`);
+  const obF = DATASUS ? Math.round(DATASUS.r02.perfil_sexo.find(d => d.index === 'Óbitos (SIM)').Campinas) : null;
   svg.append('text').attr('class','lbl m').attr('x',m).attr('y',128).style('font-size','12px').text('Óbitos por suicídio: maiores entre homens');
-  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',145).style('font-size','12px').text('(dado do SIM a extrair)');
+  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',145).style('font-size','12px').text(obF != null ? `(em Campinas, ${obF}% dos óbitos são de mulheres)` : '(dado do SIM a extrair)');
   const ox = 2*m + half; svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',ox).attr('y',16).text('Faixa etária das tentativas');
   const yb = d3.scaleLinear().domain([0,80]).range([h-30, 40]), bw = Math.min(34, half/6);
   [['10–19',0],['20–59',1]].forEach(([k,i]) => {
@@ -1268,12 +1269,151 @@ cmpCard('Sexo e Brasil', 'Mulheres × homens, Campinas × Brasil', ch => {
     svg.append('text').attr('class','lbl m').attr('x',gx + bw + 2).attr('y',h-12).attr('text-anchor','middle').text(k + ' anos');
   });
 }, 'Mulheres são 70,6% das tentativas notificadas, mas os homens morrem mais por suicídio: tentativa e óbito contam histórias diferentes. Por idade, Campinas se parece com o Brasil (vinho: Campinas; cinza: Brasil).', 'Boletim SISNOV nº 18 (ambos os sexos, residentes), que cita o Boletim Epidemiológico nº 33 do Ministério da Saúde (Brasil, 2010–2019).');
+const DATASUS = __DATASUS__;   // vem de analises-datasus/resultados/*.json
+/* ---------- comparações com os microdados do DATASUS (pasta analises-datasus) ---------- */
+const DS = DATASUS;
+if(DS){
+  const r2 = DS.r02, r3 = DS.r03, A = r2.anos_comuns, per = A[0] + '–' + A[A.length-1];
+  const pir = Object.fromEntries(r2.piramide.map(d => [d.index, d]));
+  const perfil = Object.fromEntries(r2.perfil_sexo.map(d => [d.index, d]));
+  const COR_F = 'var(--wine)', COR_C = '#2F4A66', COR_N = '#a8998a';
+  const base = (ch, h) => { const w = ch.clientWidth; const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove(); return [svg, w]; };
+  const rotFim = (svg, itens, x, h, mt, mb) => {   // rótulos no fim das linhas, sem sobrepor
+    itens.sort((a,b) => a[0]-b[0]); let ult = -1e9;
+    itens.forEach(([y, t]) => { const yy = Math.max(y, ult + 15); ult = yy; svg.append('text').attr('class','lbl').attr('x',x).attr('y',Math.min(yy, h-mb)+4).text(t); });
+  };
+
+  // 7. pirâmide
+  cmpCard('Outros sistemas', 'Notificações, internações e óbitos: o que cada sistema enxerga', ch => {
+    if(!ch.clientWidth) return;
+    const niveis = [['Notificações (Sinan)','notificações'],['Internações SUS (SIH)','internações no SUS'],['Óbitos (SIM)','óbitos']];
+    const grupos = ['Mulheres','Homens'], rowH = 26, m = {t:2, r:62, l:128};
+    const [svg, w] = base(ch, m.t + grupos.length*(22 + niveis.length*rowH + 14));
+    const x = d3.scaleLinear().domain([0, d3.max(grupos, g => pir[g]['Notificações (Sinan)'])]).range([m.l, w-m.r]);
+    let y = m.t;
+    grupos.forEach(g => {
+      svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',0).attr('y',y+14).text(`${g}: ${NF1.format(pir[g]['notificações por óbito'])} notificações por óbito`);
+      y += 22;
+      niveis.forEach(([k, rot]) => {
+        const v = pir[g][k];
+        svg.append('text').attr('class','lbl m').attr('x',m.l-8).attr('y',y+rowH/2+4).attr('text-anchor','end').text(rot);
+        svg.append('rect').attr('x',m.l).attr('y',y+5).attr('width',Math.max(2, x(v)-m.l)).attr('height',rowH-10).attr('rx',3).attr('fill', g === 'Mulheres' ? COR_F : COR_N);
+        svg.append('text').attr('class','lbl').attr('x',Math.max(m.l+2, x(v))+6).attr('y',y+rowH/2+4).text(NF.format(v));
+        y += rowH;
+      });
+      y += 14;
+    });
+  }, `Entre ${A[0]} e ${A[A.length-1]}, para cada mulher de Campinas que morreu por suicídio houve ${NF1.format(pir.Mulheres['notificações por óbito'])} notificações de lesão autoprovocada e ${NF1.format(pir.Mulheres['internações por óbito'])} internação no SUS com essa causa registrada. Entre os homens, ${NF1.format(pir.Homens['notificações por óbito'])} notificações por óbito. Mulheres são ${NF.format(Math.round(perfil['Notificações (Sinan)'].Campinas))}% das notificações e ${NF.format(Math.round(perfil['Óbitos (SIM)'].Campinas))}% dos óbitos: tentativa e morte contam histórias diferentes.`,
+  'Residentes de Campinas. Sinan: lesão autoprovocada; SIH/SUS: X60–X84 em qualquer diagnóstico, só rede SUS; SIM: causa básica X60–X84. Os sistemas não se cruzam: são volumes de registros, não pessoas. Notebook 02 (analises-datasus).');
+
+  // 8. estado de SP: notificações × óbitos
+  const sp = r2.indice['Mulheres residentes no estado de SP'], cp = r2.indice['Mulheres residentes em Campinas'];
+  const br = r3.sinan_brasil_por_ano, ult = sp[sp.length-1].ano;
+  const media = (arr, k, anos) => Math.round(d3.mean(arr.filter(d => anos.includes(d.ano)), d => d[k]));
+  const ini3 = sp.slice(0,3).map(d => d.ano), fim3 = sp.slice(-3).map(d => d.ano);
+  cmpCard('Mais notificação', 'No estado de SP, notificações e óbitos de mulheres', ch => {
+    if(!ch.clientWidth) return;
+    const h = 230, m = {t:16, r:132, b:26, l:40}; const [svg, w] = base(ch, h);
+    const series = [['notificações', COR_F], ['óbitos', COR_N]].map(([k, c]) => ({k, c, v: sp.map(d => ({a:d.ano, i:100*d[k]/sp[0][k]}))}));
+    const x = d3.scalePoint().domain(sp.map(d => d.ano)).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(series, s => d3.max(s.v, d => d.i))*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t); });
+    sp.forEach((d,i) => { if(w > 520 || i % 2 === 0) ax.append('text').attr('x',x(d.ano)).attr('y',h-7).attr('text-anchor','middle').text(d.ano); });
+    svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(100)).attr('y2',y(100)).attr('stroke','var(--muted)').attr('stroke-dasharray','4 3');
+    series.forEach(s => { svg.append('path').attr('d', d3.line().x(d => x(d.a)).y(d => y(d.i))(s.v)).attr('fill','none').attr('stroke',s.c).attr('stroke-width',2.5);
+      s.v.forEach(d => svg.append('circle').attr('cx',x(d.a)).attr('cy',y(d.i)).attr('r',3.5).attr('fill',s.c)); });
+    rotFim(svg, series.map(s => [y(s.v[s.v.length-1].i), `${s.k}: ×${NF1.format(s.v[s.v.length-1].i/100)}`]), w-m.r+8, h, m.t, m.b);
+    svg.append('text').attr('class','lbl m').attr('x',m.l).attr('y',m.t-4).style('font-size','11.5px').text(`índice (${sp[0].ano} = 100)`);
+  }, `De ${sp[0].ano} a ${ult}, as notificações de mulheres no estado foram de ${NF.format(sp[0]['notificações'])} para ${NF.format(sp[sp.length-1]['notificações'])} (${NF1.format(sp[sp.length-1]['notificações']/sp[0]['notificações'])} vezes); os óbitos por suicídio, de ${NF.format(sp[0]['óbitos'])} para ${NF.format(sp[sp.length-1]['óbitos'])} (${NF1.format(sp[sp.length-1]['óbitos']/sp[0]['óbitos'])} vez). No Brasil, as notificações de mulheres cresceram ${NF1.format(br[br.length-1].F/br[0].F)} vezes. Em Campinas, a média anual foi de ${NF.format(media(cp,'notificações',ini3))} notificações (${ini3[0]}–${ini3[2]}) para ${NF.format(media(cp,'notificações',fim3))} (${fim3[0]}–${fim3[2]}), e a de óbitos, de ${NF.format(media(cp,'óbitos',ini3))} para ${NF.format(media(cp,'óbitos',fim3))}. O aumento de Campinas acompanha o do estado e o do país; boa parte dele deve vir de mais notificação, e não só de mais casos.`,
+  `Sinan e SIM, mulheres residentes. ${ult} ainda é preliminar nos dois sistemas. Notebook 02 (analises-datasus).`);
+
+  // 9. municípios
+  const T = r2.municipios.tabela, cpn = T.find(d => d.index === '350950'), An = r2.municipios.anos;
+  const GSP = new Set(['355030','351880','354870','351380','351300','352250','355280','350570','352940','351500','354780','353440','351060','352310','353060','355250']);
+  const cv = v => d3.deviation(v) / d3.mean(v), fora = T.filter(d => !GSP.has(d.index));
+  const cvN = cv(fora.map(d => d.tx_notif)), cvO = cv(fora.map(d => d.tx_obito));
+  const tmax = T.reduce((a,b) => b.tx_notif > a.tx_notif ? b : a), tmin = T.reduce((a,b) => b.tx_notif < a.tx_notif ? b : a), cap = T.find(d => d.index === '355030');
+  const nome = d => d.nome.replace(' - SP','');
+  cmpCard('Outras cidades', `Cidades paulistas com 100 mil mulheres ou mais, ${An[0]}–${An[An.length-1]}`, ch => {
+    if(!ch.clientWidth) return;
+    const h = 270, m = {t:14, r:16, b:38, l:44}; const [svg, w] = base(ch, h);
+    const x = d3.scaleLinear().domain([0, d3.max(T, d => d.tx_obito)*1.08]).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(T, d => d.tx_notif)*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t); });
+    x.ticks(5).forEach(t => ax.append('text').attr('x',x(t)).attr('y',h-m.b+16).attr('text-anchor','middle').text(NF.format(t)));
+    ax.append('text').attr('x',w-m.r).attr('y',h-4).attr('text-anchor','end').text('óbitos por 100 mil mulheres/ano →');
+    ax.append('text').attr('x',m.l).attr('y',m.t-2).text('↑ notificações por 100 mil mulheres/ano');
+    T.slice().sort((a,b) => (a === cpn) - (b === cpn)).forEach(d => {
+      const c = svg.append('circle').attr('cx',x(d.tx_obito)).attr('cy',y(d.tx_notif)).attr('r', d === cpn ? 7 : 4.5)
+        .attr('fill', d === cpn ? COR_F : COR_N).attr('stroke','var(--paper)').attr('stroke-width',1.5);
+      c.append('title').text(`${nome(d)}: ${NF1.format(d.tx_notif)} notificações e ${NF1.format(d.tx_obito)} óbitos por 100 mil mulheres/ano`);
+    });
+    [[cpn,'Campinas',700],[cap,'São Paulo',400],[tmax,nome(tmax),400],[tmin,nome(tmin),400]].forEach(([d,t,fw]) => { if(!d) return;
+      const xx = x(d.tx_obito), dir = xx > w*0.7 ? -1 : 1;
+      svg.append('text').attr('class','lbl').attr('font-weight',fw).style('font-size','12px').attr('x',xx + dir*9).attr('y',y(d.tx_notif)+4).attr('text-anchor', dir < 0 ? 'end' : 'start').text(t); });
+  }, `Campinas é a ${cpn.posição}ª de ${T.length} cidades em notificação: ${NF.format(Math.round(cpn.tx_notif))} por 100 mil mulheres por ano, perto da mediana (${NF.format(Math.round(d3.median(T, d => d.tx_notif)))}). A notificação vai de ${NF.format(Math.round(tmin.tx_notif))} (${nome(tmin)}) a ${NF.format(Math.round(tmax.tx_notif))} (${nome(tmax)}). Fora da Grande São Paulo, ela varia entre as cidades ${NF1.format(cvN/cvO)} vezes mais que a taxa de óbito, o que aponta para diferenças na rede que notifica, e não só no sofrimento. Na capital, a taxa de óbito (${NF1.format(cap.tx_obito)}) é uma das mais baixas, o que pode refletir mortes registradas como de intenção indeterminada (ver o último cartão).`,
+  'Sinan e SIM por município de residência; IBGE, Censo 2022 (mulheres). Taxas = média anual por 100 mil mulheres. Variação medida pelo coeficiente de variação. Passe o mouse sobre os pontos para ver cada cidade. Notebook 02 (analises-datasus).');
+
+  // 10. painel × Sinan
+  const PS = r2.painel_vs_sinan;
+  const exc = PS.filter(d => Math.abs(d.painel/d.sinan_notif_campinas - 1) > 0.05);
+  cmpCard('Painel × Sinan', 'O painel da Prefeitura e o Sinan contam o mesmo?', ch => {
+    if(!ch.clientWidth) return;
+    const h = 220, m = {t:14, r:84, b:26, l:40}; const [svg, w] = base(ch, h);
+    const x = d3.scalePoint().domain(PS.map(d => d.ano)).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, d3.max(PS, d => Math.max(d.painel, d.sinan_notif_campinas))*1.08]).range([h-m.b, m.t]);
+    const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+    y.ticks(4).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(NF.format(t)); });
+    PS.forEach((d,i) => { if(w > 520 || i % 2 === 0) ax.append('text').attr('x',x(d.ano)).attr('y',h-7).attr('text-anchor','middle').text(d.ano); });
+    const ser = [['painel','Painel', COR_F], ['sinan_notif_campinas','Sinan', COR_C]];
+    ser.forEach(([k,,c]) => { svg.append('path').attr('d', d3.line().x(d => x(d.ano)).y(d => y(d[k]))(PS)).attr('fill','none').attr('stroke',c).attr('stroke-width',2.5);
+      PS.forEach(d => svg.append('circle').attr('cx',x(d.ano)).attr('cy',y(d[k])).attr('r',3.5).attr('fill',c)); });
+    rotFim(svg, ser.map(([k,t]) => [y(PS[PS.length-1][k]), `${t}: ${NF.format(PS[PS.length-1][k])}`]), w-m.r+8, h, m.t, m.b);
+  }, `Na maior parte dos anos, os dois sistemas ficam a menos de 5% um do outro. As exceções são ${(l => l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.length-1] : l.join(''))(exc.map(d => `${d.ano} (${NF.format(d.painel)} no painel, ${NF.format(d.sinan_notif_campinas)} no Sinan)`))}. O mesmo fenômeno tem números diferentes conforme o sistema, a definição e a data da consulta. O último ano ainda é preliminar no Sinan.`,
+  'Mulheres notificadas em Campinas. Painel: violência principal tentativa de suicídio/suicídio. Sinan: lesão autoprovocada (inclui autolesão sem intenção suicida). Notebook 02 (analises-datasus).');
+
+  // 11. campos ignorados
+  const CI = r3.campos_ignorados, OV = r3.outras_vezes_por_ano, ov = CI.find(d => d.index === 'Ocorreu outras vezes?');
+  cmpCard('Qualidade do registro', 'Fichas de mulheres com o campo em branco ou "ignorado"', ch => {
+    if(!ch.clientWidth) return;
+    const rows = CI.slice().sort((a,b) => b.Campinas - a.Campinas), rowH = 28, m = {t:26, r:44, b:4, l:Math.min(162, Math.max(150, ch.clientWidth*0.45))};
+    const [svg, w] = base(ch, m.t + rows.length*rowH + m.b);
+    const x = d3.scaleLinear().domain([0, Math.max(50, d3.max(rows, d => Math.max(d.Campinas, d['Estado de SP'], d.Brasil)))]).range([m.l, w-m.r]);
+    const marca = (g, k, cx, cy) => k === 'Campinas' ? g.append('circle').attr('cx',cx).attr('cy',cy).attr('r',6).attr('fill',COR_F)
+      : k === 'Estado de SP' ? g.append('rect').attr('x',cx-5).attr('y',cy-5).attr('width',10).attr('height',10).attr('fill',COR_C)
+      : g.append('path').attr('d',`M${cx},${cy-6}L${cx+6},${cy}L${cx},${cy+6}L${cx-6},${cy}Z`).attr('fill',COR_N);
+    let lx = 0; ['Campinas','Estado de SP','Brasil'].forEach(k => { marca(svg, k, lx+6, 10); const tx = svg.append('text').attr('class','lbl m').attr('x',lx+16).attr('y',14).text(k); lx += 16 + tx.node().getComputedTextLength() + 18; });
+    rows.forEach((d,i) => {
+      const yy = m.t + i*rowH + rowH/2, vs = [d.Campinas, d['Estado de SP'], d.Brasil];
+      svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+4).attr('text-anchor','end').text(d.index);
+      svg.append('line').attr('x1',x(d3.min(vs))).attr('x2',x(d3.max(vs))).attr('y1',yy).attr('y2',yy).attr('stroke','var(--line)').attr('stroke-width',3);
+      ['Brasil','Estado de SP','Campinas'].forEach(k => marca(svg, k, x(d[k]), yy).append('title').text(`${k}: ${NF1.format(d[k])}%`));
+      svg.append('text').attr('class','lbl').style('font-size','12px').attr('x',x(d3.max(vs))+9).attr('y',yy+4).text(NF.format(Math.round(d.Campinas)) + '%');
+    });
+  }, `Campinas preenche bem local de ocorrência e raça/cor, mas deixa sem resposta mais campos que o estado. "Ocorreu outras vezes?", que registraria a tentativa anterior (o principal fator de risco), fica vazio em ${NF.format(Math.round(ov.Campinas))}% das fichas, contra ${NF.format(Math.round(ov['Estado de SP']))}% no estado e ${NF.format(Math.round(ov.Brasil))}% no Brasil. De ${OV[0].ano} a ${OV[OV.length-1].ano}, o estado melhorou (de ${NF1.format(OV[0]['Estado de SP'])}% para ${NF1.format(OV[OV.length-1]['Estado de SP'])}%) e Campinas não (de ${NF1.format(OV[0].Campinas)}% para ${NF1.format(OV[OV.length-1].Campinas)}%).`,
+  'Sinan, lesão autoprovocada, mulheres, por local de notificação, todos os anos somados. Branco e "ignorado" somados; "não se aplica" fica fora. Rótulo = Campinas. Notebook 03 (analises-datasus).');
+
+  // 12. intenção indeterminada
+  const IND = Object.fromEntries(r3.indeterminadas.map(d => [d.sexo, d]));
+  cmpCard('Óbitos incertos', 'Mortes de intenção indeterminada para cada 100 suicídios registrados', ch => {
+    if(!ch.clientWidth) return;
+    const est = ch.clientWidth < 500 ? 'SP' : 'Estado de SP';
+    const rows = [['Campinas · mulheres', IND.Mulheres['Campinas: indet. por 100 suicídios'], true], ['Campinas · homens', IND.Homens['Campinas: indet. por 100 suicídios']],
+                  [est + ' · mulheres', IND.Mulheres['SP: indet. por 100 suicídios'], true], [est + ' · homens', IND.Homens['SP: indet. por 100 suicídios']]];
+    const rowH = 34, m = {t:4, r:52, b:4, l:Math.min(178, Math.max(140, ch.clientWidth*0.42))}; const [svg, w] = base(ch, m.t + rows.length*rowH + m.b);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d[1])]).range([m.l, w-m.r]);
+    svg.append('line').attr('x1',x(100)).attr('x2',x(100)).attr('y1',0).attr('y2',m.t + rows.length*rowH).attr('stroke','var(--muted)').attr('stroke-dasharray','4 3');
+    rows.forEach(([t,v,f],i) => { const yy = m.t + i*rowH;
+      svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+rowH/2+4).attr('text-anchor','end').text(t);
+      svg.append('rect').attr('x',m.l).attr('y',yy+7).attr('width',x(v)-m.l).attr('height',rowH-14).attr('rx',3).attr('fill', f ? COR_F : COR_N);
+      svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',x(v)+6).attr('y',yy+rowH/2+4).text(NF.format(Math.round(v))); });
+  }, `Para cada 100 suicídios de mulheres registrados no estado de SP, houve ${NF.format(Math.round(IND.Mulheres['SP: indet. por 100 suicídios']))} mortes de intenção indeterminada; em Campinas, ${NF.format(Math.round(IND.Mulheres['Campinas: indet. por 100 suicídios']))}. São mortes por causas externas em que o atestado não definiu se houve acidente, agressão ou suicídio. Não dá para saber quantas foram suicídios, mas o número mostra que o registro de óbito, que costuma ser tratado como o dado mais firme, também é incerto.`,
+  'SIM, residentes, causa básica X60–X84 (suicídio) e Y10–Y34 (intenção indeterminada), todos os anos baixados somados. A linha tracejada marca 100. Notebook 03 (analises-datasus).');
+}
 const TODO_CMP = [
   ['Mulheres × homens por distrito, idade e raça', 'Mesmos filtros do painel, trocando o sexo para masculino.'],
-  ['Tentativas (SISNOV) × óbitos (SIM) de mulheres', 'TabNet do SIM, CID-10 X60–X84 e Y87.0, por ano, idade e raça.'],
   ['Taxa por 100 mil mulheres', 'População feminina por distrito e faixa etária (Censo 2022 / estimativas da SMS).'],
   ['Tentativa de suicídio × outras violências contra mulheres', 'Mesmo painel, violência principal "todas, exceto trabalho infantil", por distrito.'],
-  ['Campinas × cidades parecidas', 'Sinan nacional (TabNet/DATASUS) para municípios de porte semelhante.']
+  ['Internações por intoxicação e a intenção registrada', 'Refazer a seção 3 do notebook 03 com o recorte corrigido (sem picadas de animais peçonhentos nem efeitos adversos de remédio).']
 ];
 TODO_CMP.forEach(([t,s]) => { const li = el('li'); li.append(el('b',null,t), el('span','muted',s)); document.getElementById('todo-cmp').append(li); });
 

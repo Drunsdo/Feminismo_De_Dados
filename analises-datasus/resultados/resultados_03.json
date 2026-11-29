@@ -1,0 +1,252 @@
+{
+ "campos_ignorados": [
+  {
+   "index": "Local de ocorrência",
+   "Campinas": 3.8,
+   "Estado de SP": 5.1,
+   "Brasil": 6.2
+  },
+  {
+   "index": "Raça/cor",
+   "Campinas": 6.1,
+   "Estado de SP": 4.7,
+   "Brasil": 6.4
+  },
+  {
+   "index": "Situação conjugal",
+   "Campinas": 26.8,
+   "Estado de SP": 16.1,
+   "Brasil": 20.1
+  },
+  {
+   "index": "Deficiência/transtorno",
+   "Campinas": 34.4,
+   "Estado de SP": 14.8,
+   "Brasil": 17.8
+  },
+  {
+   "index": "Escolaridade",
+   "Campinas": 35.2,
+   "Estado de SP": 30.2,
+   "Brasil": 35.9
+  },
+  {
+   "index": "Identidade de gênero",
+   "Campinas": 38.4,
+   "Estado de SP": 32.8,
+   "Brasil": 36.9
+  },
+  {
+   "index": "Ocorreu outras vezes?",
+   "Campinas": 39.0,
+   "Estado de SP": 17.7,
+   "Brasil": 20.3
+  },
+  {
+   "index": "Orientação sexual",
+   "Campinas": 40.4,
+   "Estado de SP": 25.6,
+   "Brasil": 30.8
+  }
+ ],
+ "outras_vezes_por_ano": [
+  {
+   "ano": 2017,
+   "Campinas": 25.0,
+   "Estado de SP": 23.5,
+   "Brasil": 22.4
+  },
+  {
+   "ano": 2018,
+   "Campinas": 32.9,
+   "Estado de SP": 23.5,
+   "Brasil": 22.1
+  },
+  {
+   "ano": 2019,
+   "Campinas": 44.0,
+   "Estado de SP": 22.2,
+   "Brasil": 21.1
+  },
+  {
+   "ano": 2020,
+   "Campinas": 33.3,
+   "Estado de SP": 20.7,
+   "Brasil": 22.4
+  },
+  {
+   "ano": 2021,
+   "Campinas": 62.0,
+   "Estado de SP": 20.6,
+   "Brasil": 22.7
+  },
+  {
+   "ano": 2022,
+   "Campinas": 49.3,
+   "Estado de SP": 18.0,
+   "Brasil": 21.3
+  },
+  {
+   "ano": 2023,
+   "Campinas": 37.6,
+   "Estado de SP": 15.2,
+   "Brasil": 19.3
+  },
+  {
+   "ano": 2024,
+   "Campinas": 32.0,
+   "Estado de SP": 14.4,
+   "Brasil": 19.4
+  },
+  {
+   "ano": 2025,
+   "Campinas": 40.3,
+   "Estado de SP": 13.4,
+   "Brasil": 17.3
+  }
+ ],
+ "intencao_internacao_n": [
+  {
+   "intenção registrada": "autoprovocada (X60–X84)",
+   "F": 42,
+   "M": 36
+  },
+  {
+   "intenção registrada": "acidental (X40–X49)",
+   "F": 5,
+   "M": 1
+  },
+  {
+   "intenção registrada": "indeterminada (Y10–Y34)",
+   "F": 4,
+   "M": 7
+  },
+  {
+   "intenção registrada": "outra causa externa",
+   "F": 156,
+   "M": 181
+  },
+  {
+   "intenção registrada": "nenhuma causa registrada",
+   "F": 15,
+   "M": 23
+  }
+ ],
+ "intencao_internacao_pct": [
+  {
+   "intenção registrada": "autoprovocada (X60–X84)",
+   "F": 18.9,
+   "M": 14.5
+  },
+  {
+   "intenção registrada": "acidental (X40–X49)",
+   "F": 2.3,
+   "M": 0.4
+  },
+  {
+   "intenção registrada": "indeterminada (Y10–Y34)",
+   "F": 1.8,
+   "M": 2.8
+  },
+  {
+   "intenção registrada": "outra causa externa",
+   "F": 70.3,
+   "M": 73.0
+  },
+  {
+   "intenção registrada": "nenhuma causa registrada",
+   "F": 6.8,
+   "M": 9.3
+  }
+ ],
+ "indeterminadas": [
+  {
+   "sexo": "Mulheres",
+   "Campinas: suicídios": 173,
+   "Campinas: indeterminadas": 141,
+   "Campinas: indet. por 100 suicídios": 81.5,
+   "SP: indet. por 100 suicídios": 181.9
+  },
+  {
+   "sexo": "Homens",
+   "Campinas: suicídios": 532,
+   "Campinas: indeterminadas": 601,
+   "Campinas: indet. por 100 suicídios": 113.0,
+   "SP: indet. por 100 suicídios": 175.1
+  }
+ ],
+ "sinan_brasil_por_ano": [
+  {
+   "ano": 2017,
+   "F": 46440,
+   "I": 11,
+   "M": 21750,
+   "total": 68201,
+   "% mulheres": 68.1
+  },
+  {
+   "ano": 2018,
+   "F": 61532,
+   "I": 8,
+   "M": 27732,
+   "total": 89272,
+   "% mulheres": 68.9
+  },
+  {
+   "ano": 2019,
+   "F": 90313,
+   "I": 18,
+   "M": 36347,
+   "total": 126678,
+   "% mulheres": 71.3
+  },
+  {
+   "ano": 2020,
+   "F": 67155,
+   "I": 20,
+   "M": 30115,
+   "total": 97290,
+   "% mulheres": 69.0
+  },
+  {
+   "ano": 2021,
+   "F": 81471,
+   "I": 18,
+   "M": 34780,
+   "total": 116269,
+   "% mulheres": 70.1
+  },
+  {
+   "ano": 2022,
+   "F": 98419,
+   "I": 27,
+   "M": 41710,
+   "total": 140156,
+   "% mulheres": 70.2
+  },
+  {
+   "ano": 2023,
+   "F": 127115,
+   "I": 47,
+   "M": 55285,
+   "total": 182447,
+   "% mulheres": 69.7
+  },
+  {
+   "ano": 2024,
+   "F": 131867,
+   "I": 42,
+   "M": 58017,
+   "total": 189926,
+   "% mulheres": 69.4
+  },
+  {
+   "ano": 2025,
+   "F": 156011,
+   "I": 43,
+   "M": 69022,
+   "total": 225076,
+   "% mulheres": 69.3
+  }
+ ]
+}

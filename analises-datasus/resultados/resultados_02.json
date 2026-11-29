@@ -1,0 +1,638 @@
+{
+ "anos_comuns": [
+  2022,
+  2023,
+  2024
+ ],
+ "painel_vs_sinan": [
+  {
+   "ano": 2017,
+   "painel": 259,
+   "sinan_notif_campinas": 272,
+   "sinan_resid_campinas": 273,
+   "painel_%_do_sinan": 95.2
+  },
+  {
+   "ano": 2018,
+   "painel": 315,
+   "sinan_notif_campinas": 328,
+   "sinan_resid_campinas": 340,
+   "painel_%_do_sinan": 96.0
+  },
+  {
+   "ano": 2019,
+   "painel": 208,
+   "sinan_notif_campinas": 207,
+   "sinan_resid_campinas": 221,
+   "painel_%_do_sinan": 100.5
+  },
+  {
+   "ano": 2020,
+   "painel": 195,
+   "sinan_notif_campinas": 147,
+   "sinan_resid_campinas": 172,
+   "painel_%_do_sinan": 132.7
+  },
+  {
+   "ano": 2021,
+   "painel": 309,
+   "sinan_notif_campinas": 308,
+   "sinan_resid_campinas": 322,
+   "painel_%_do_sinan": 100.3
+  },
+  {
+   "ano": 2022,
+   "painel": 433,
+   "sinan_notif_campinas": 381,
+   "sinan_resid_campinas": 404,
+   "painel_%_do_sinan": 113.6
+  },
+  {
+   "ano": 2023,
+   "painel": 723,
+   "sinan_notif_campinas": 732,
+   "sinan_resid_campinas": 736,
+   "painel_%_do_sinan": 98.8
+  },
+  {
+   "ano": 2024,
+   "painel": 792,
+   "sinan_notif_campinas": 803,
+   "sinan_resid_campinas": 808,
+   "painel_%_do_sinan": 98.6
+  },
+  {
+   "ano": 2025,
+   "painel": 843,
+   "sinan_notif_campinas": 929,
+   "sinan_resid_campinas": 923,
+   "painel_%_do_sinan": 90.7
+  }
+ ],
+ "piramide": [
+  {
+   "index": "Mulheres",
+   "Notificações (Sinan)": 1948,
+   "Internações SUS (SIH)": 74,
+   "Óbitos (SIM)": 58,
+   "notificações por óbito": 33.6,
+   "internações por óbito": 1.3
+  },
+  {
+   "index": "Homens",
+   "Notificações (Sinan)": 847,
+   "Internações SUS (SIH)": 68,
+   "Óbitos (SIM)": 190,
+   "notificações por óbito": 4.5,
+   "internações por óbito": 0.4
+  }
+ ],
+ "perfil_sexo": [
+  {
+   "index": "Notificações (Sinan)",
+   "Campinas": 69.7,
+   "Estado de SP": 68.9
+  },
+  {
+   "index": "Internações SUS (SIH)",
+   "Campinas": 52.1,
+   "Estado de SP": 52.7
+  },
+  {
+   "index": "Óbitos (SIM)",
+   "Campinas": 23.4,
+   "Estado de SP": 21.6
+  }
+ ],
+ "indice": {
+  "Mulheres residentes em Campinas": [
+   {
+    "ano": 2017,
+    "notificações": 273,
+    "óbitos": 12
+   },
+   {
+    "ano": 2018,
+    "notificações": 340,
+    "óbitos": 18
+   },
+   {
+    "ano": 2019,
+    "notificações": 221,
+    "óbitos": 23
+   },
+   {
+    "ano": 2020,
+    "notificações": 172,
+    "óbitos": 22
+   },
+   {
+    "ano": 2021,
+    "notificações": 322,
+    "óbitos": 22
+   },
+   {
+    "ano": 2022,
+    "notificações": 404,
+    "óbitos": 17
+   },
+   {
+    "ano": 2023,
+    "notificações": 736,
+    "óbitos": 20
+   },
+   {
+    "ano": 2024,
+    "notificações": 808,
+    "óbitos": 21
+   },
+   {
+    "ano": 2025,
+    "notificações": 923,
+    "óbitos": 18
+   }
+  ],
+  "Mulheres residentes no estado de SP": [
+   {
+    "ano": 2017,
+    "notificações": 11051,
+    "óbitos": 475
+   },
+   {
+    "ano": 2018,
+    "notificações": 15061,
+    "óbitos": 463
+   },
+   {
+    "ano": 2019,
+    "notificações": 20239,
+    "óbitos": 511
+   },
+   {
+    "ano": 2020,
+    "notificações": 15484,
+    "óbitos": 539
+   },
+   {
+    "ano": 2021,
+    "notificações": 20692,
+    "óbitos": 579
+   },
+   {
+    "ano": 2022,
+    "notificações": 25068,
+    "óbitos": 606
+   },
+   {
+    "ano": 2023,
+    "notificações": 32213,
+    "óbitos": 615
+   },
+   {
+    "ano": 2024,
+    "notificações": 32551,
+    "óbitos": 587
+   },
+   {
+    "ano": 2025,
+    "notificações": 37678,
+    "óbitos": 576
+   }
+  ]
+ },
+ "municipios": {
+  "anos": [
+   2023,
+   2024,
+   2025
+  ],
+  "tabela": [
+   {
+    "index": "352900",
+    "nome": "Marília - SP",
+    "pop": 123761,
+    "notif": 1353,
+    "obitos": 26.0,
+    "tx_notif": 364.41,
+    "tx_obito": 7.0,
+    "posição": 1
+   },
+   {
+    "index": "354980",
+    "nome": "São José do Rio Preto - SP",
+    "pop": 251171,
+    "notif": 2184,
+    "obitos": 23.0,
+    "tx_notif": 289.84,
+    "tx_obito": 3.05,
+    "posição": 2
+   },
+   {
+    "index": "354870",
+    "nome": "São Bernardo do Campo - SP",
+    "pop": 425380,
+    "notif": 3233,
+    "obitos": 31.0,
+    "tx_notif": 253.34,
+    "tx_obito": 2.43,
+    "posição": 3
+   },
+   {
+    "index": "350160",
+    "nome": "Americana - SP",
+    "pop": 122745,
+    "notif": 839,
+    "obitos": 14.0,
+    "tx_notif": 227.84,
+    "tx_obito": 3.8,
+    "posição": 4
+   },
+   {
+    "index": "355410",
+    "nome": "Taubaté - SP",
+    "pop": 161136,
+    "notif": 1089,
+    "obitos": 10.0,
+    "tx_notif": 225.28,
+    "tx_obito": 2.07,
+    "posição": 5
+   },
+   {
+    "index": "354990",
+    "nome": "São José dos Campos - SP",
+    "pop": 361695,
+    "notif": 2403,
+    "obitos": 38.0,
+    "tx_notif": 221.46,
+    "tx_obito": 3.5,
+    "posição": 6
+   },
+   {
+    "index": "351300",
+    "nome": "Cotia - SP",
+    "pop": 141470,
+    "notif": 842,
+    "obitos": 13.0,
+    "tx_notif": 198.39,
+    "tx_obito": 3.06,
+    "posição": 7
+   },
+   {
+    "index": "350280",
+    "nome": "Araçatuba - SP",
+    "pop": 104936,
+    "notif": 617,
+    "obitos": 11.0,
+    "tx_notif": 195.99,
+    "tx_obito": 3.49,
+    "posição": 8
+   },
+   {
+    "index": "351907",
+    "nome": "Hortolândia - SP",
+    "pop": 119320,
+    "notif": 699,
+    "obitos": 9.0,
+    "tx_notif": 195.27,
+    "tx_obito": 2.51,
+    "posição": 9
+   },
+   {
+    "index": "354140",
+    "nome": "Presidente Prudente - SP",
+    "pop": 117807,
+    "notif": 677,
+    "obitos": 15.0,
+    "tx_notif": 191.56,
+    "tx_obito": 4.24,
+    "posição": 10
+   },
+   {
+    "index": "352440",
+    "nome": "Jacareí - SP",
+    "pop": 124407,
+    "notif": 680,
+    "obitos": 15.0,
+    "tx_notif": 182.2,
+    "tx_obito": 4.02,
+    "posição": 11
+   },
+   {
+    "index": "351380",
+    "nome": "Diadema - SP",
+    "pop": 205610,
+    "notif": 1034,
+    "obitos": 12.0,
+    "tx_notif": 167.63,
+    "tx_obito": 1.95,
+    "posição": 12
+   },
+   {
+    "index": "353870",
+    "nome": "Piracicaba - SP",
+    "pop": 218529,
+    "notif": 1069,
+    "obitos": 24.0,
+    "tx_notif": 163.06,
+    "tx_obito": 3.66,
+    "posição": 13
+   },
+   {
+    "index": "355240",
+    "nome": "Sumaré - SP",
+    "pop": 142947,
+    "notif": 681,
+    "obitos": 14.0,
+    "tx_notif": 158.8,
+    "tx_obito": 3.26,
+    "posição": 14
+   },
+   {
+    "index": "355030",
+    "nome": "São Paulo - SP",
+    "pop": 6065304,
+    "notif": 28806,
+    "obitos": 131.0,
+    "tx_notif": 158.31,
+    "tx_obito": 0.72,
+    "posição": 15
+   },
+   {
+    "index": "352250",
+    "nome": "Itapevi - SP",
+    "pop": 119097,
+    "notif": 510,
+    "obitos": 14.0,
+    "tx_notif": 142.74,
+    "tx_obito": 3.92,
+    "posição": 16
+   },
+   {
+    "index": "351880",
+    "nome": "Guarulhos - SP",
+    "pop": 670962,
+    "notif": 2839,
+    "obitos": 44.0,
+    "tx_notif": 141.04,
+    "tx_obito": 2.19,
+    "posição": 17
+   },
+   {
+    "index": "355280",
+    "nome": "Taboão da Serra - SP",
+    "pop": 143818,
+    "notif": 600,
+    "obitos": 4.0,
+    "tx_notif": 139.06,
+    "tx_obito": 0.93,
+    "posição": 18
+   },
+   {
+    "index": "350950",
+    "nome": "Campinas - SP",
+    "pop": 596034,
+    "notif": 2467,
+    "obitos": 59.0,
+    "tx_notif": 137.97,
+    "tx_obito": 3.3,
+    "posição": 19
+   },
+   {
+    "index": "354390",
+    "nome": "Rio Claro - SP",
+    "pop": 104303,
+    "notif": 424,
+    "obitos": 15.0,
+    "tx_notif": 135.5,
+    "tx_obito": 4.79,
+    "posição": 20
+   },
+   {
+    "index": "350600",
+    "nome": "Bauru - SP",
+    "pop": 195826,
+    "notif": 785,
+    "obitos": 23.0,
+    "tx_notif": 133.62,
+    "tx_obito": 3.92,
+    "posição": 21
+   },
+   {
+    "index": "352590",
+    "nome": "Jundiaí - SP",
+    "pop": 229485,
+    "notif": 904,
+    "obitos": 14.0,
+    "tx_notif": 131.31,
+    "tx_obito": 2.03,
+    "posição": 22
+   },
+   {
+    "index": "353060",
+    "nome": "Mogi das Cruzes - SP",
+    "pop": 234320,
+    "notif": 911,
+    "obitos": 23.0,
+    "tx_notif": 129.59,
+    "tx_obito": 3.27,
+    "posição": 23
+   },
+   {
+    "index": "355100",
+    "nome": "São Vicente - SP",
+    "pop": 171175,
+    "notif": 660,
+    "obitos": 22.0,
+    "tx_notif": 128.52,
+    "tx_obito": 4.28,
+    "posição": 24
+   },
+   {
+    "index": "350570",
+    "nome": "Barueri - SP",
+    "pop": 165416,
+    "notif": 617,
+    "obitos": 20.0,
+    "tx_notif": 124.33,
+    "tx_obito": 4.03,
+    "posição": 25
+   },
+   {
+    "index": "352940",
+    "nome": "Mauá - SP",
+    "pop": 216913,
+    "notif": 805,
+    "obitos": 14.0,
+    "tx_notif": 123.71,
+    "tx_obito": 2.15,
+    "posição": 26
+   },
+   {
+    "index": "350320",
+    "nome": "Araraquara - SP",
+    "pop": 126052,
+    "notif": 446,
+    "obitos": 21.0,
+    "tx_notif": 117.94,
+    "tx_obito": 5.55,
+    "posição": 27
+   },
+   {
+    "index": "355250",
+    "nome": "Suzano - SP",
+    "pop": 158839,
+    "notif": 560,
+    "obitos": 9.0,
+    "tx_notif": 117.52,
+    "tx_obito": 1.89,
+    "posição": 28
+   },
+   {
+    "index": "354780",
+    "nome": "Santo André - SP",
+    "pop": 393723,
+    "notif": 1372,
+    "obitos": 22.0,
+    "tx_notif": 116.16,
+    "tx_obito": 1.86,
+    "posição": 29
+   },
+   {
+    "index": "354850",
+    "nome": "Santos - SP",
+    "pop": 228881,
+    "notif": 780,
+    "obitos": 25.0,
+    "tx_notif": 113.6,
+    "tx_obito": 3.64,
+    "posição": 30
+   },
+   {
+    "index": "355220",
+    "nome": "Sorocaba - SP",
+    "pop": 374050,
+    "notif": 1242,
+    "obitos": 50.0,
+    "tx_notif": 110.68,
+    "tx_obito": 4.46,
+    "posição": 31
+   },
+   {
+    "index": "352690",
+    "nome": "Limeira - SP",
+    "pop": 149808,
+    "notif": 493,
+    "obitos": 16.0,
+    "tx_notif": 109.7,
+    "tx_obito": 3.56,
+    "posição": 32
+   },
+   {
+    "index": "351500",
+    "nome": "Embu das Artes - SP",
+    "pop": 130061,
+    "notif": 415,
+    "obitos": 2.0,
+    "tx_notif": 106.36,
+    "tx_obito": 0.51,
+    "posição": 33
+   },
+   {
+    "index": "354340",
+    "nome": "Ribeirão Preto - SP",
+    "pop": 366324,
+    "notif": 1110,
+    "obitos": 43.0,
+    "tx_notif": 101.0,
+    "tx_obito": 3.91,
+    "posição": 34
+   },
+   {
+    "index": "351870",
+    "nome": "Guarujá - SP",
+    "pop": 149505,
+    "notif": 340,
+    "obitos": 15.0,
+    "tx_notif": 75.81,
+    "tx_obito": 3.34,
+    "posição": 35
+   },
+   {
+    "index": "352050",
+    "nome": "Indaiatuba - SP",
+    "pop": 130849,
+    "notif": 285,
+    "obitos": 12.0,
+    "tx_notif": 72.6,
+    "tx_obito": 3.06,
+    "posição": 36
+   },
+   {
+    "index": "353440",
+    "nome": "Osasco - SP",
+    "pop": 382137,
+    "notif": 780,
+    "obitos": 34.0,
+    "tx_notif": 68.04,
+    "tx_obito": 2.97,
+    "posição": 37
+   },
+   {
+    "index": "351060",
+    "nome": "Carapicuíba - SP",
+    "pop": 201050,
+    "notif": 399,
+    "obitos": 9.0,
+    "tx_notif": 66.15,
+    "tx_obito": 1.49,
+    "posição": 38
+   },
+   {
+    "index": "352310",
+    "nome": "Itaquaquecetuba - SP",
+    "pop": 188994,
+    "notif": 324,
+    "obitos": 2.0,
+    "tx_notif": 57.14,
+    "tx_obito": 0.35,
+    "posição": 39
+   },
+   {
+    "index": "351620",
+    "nome": "Franca - SP",
+    "pop": 181647,
+    "notif": 302,
+    "obitos": 15.0,
+    "tx_notif": 55.42,
+    "tx_obito": 2.75,
+    "posição": 40
+   },
+   {
+    "index": "354890",
+    "nome": "São Carlos - SP",
+    "pop": 130886,
+    "notif": 158,
+    "obitos": 15.0,
+    "tx_notif": 40.24,
+    "tx_obito": 3.82,
+    "posição": 41
+   },
+   {
+    "index": "354100",
+    "nome": "Praia Grande - SP",
+    "pop": 183937,
+    "notif": 134,
+    "obitos": 20.0,
+    "tx_notif": 24.28,
+    "tx_obito": 3.62,
+    "posição": 42
+   }
+  ]
+ },
+ "frases": [
+  "Em 2022–2024, para cada óbito de mulher por suicídio em Campinas houve 34 notificações e 1,3 internações no SUS. Entre homens: 4,5 notificações por óbito.",
+  "Mulheres são 70% das notificações e 23% dos óbitos em Campinas.",
+  "No estado de SP, as notificações de mulheres foram de 11.051 (2017) para 37.678 (2025); os óbitos, de 475 para 576.",
+  "Entre 42 municípios paulistas grandes, a taxa de notificação varia 15 vezes; a de óbito, 20 vezes."
+ ]
+}

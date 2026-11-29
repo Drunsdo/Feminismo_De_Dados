@@ -7,6 +7,7 @@ partes num único arquivo HTML, que abre com dois cliques, sem servidor e sem in
     caminho-do-dado/   index.html + casas.csv          -> aba "O caminho do dado"
     girassol-dss/      index.html + determinantes.csv  -> aba "Determinantes"
     mapa-campinas/     dados/*.geojson + *.csv         -> mapa da aba "A história"
+    analises-datasus/  resultados/*.json               -> cartões 7 a 12 da aba "Comparações"
     site/              modelo.html, dados_planilha.json e d3.v7.min.js
     midia/             girassois_sonificacao.mp4 (opcional; sem ele o site usa o YouTube)
 
@@ -182,6 +183,16 @@ def mapa():
     return geo, "[\n    " + ",\n    ".join(distritos) + "\n  ]"
 
 
+# ------------------------------------------------------------------ análises do DATASUS
+def datasus():
+    pasta = RAIZ / "analises-datasus" / "resultados"
+    arqs = {"r02": pasta / "resultados_02.json", "r03": pasta / "resultados_03.json"}
+    if not all(a.exists() for a in arqs.values()):
+        print("Aviso: analises-datasus/resultados/ incompleta; os cartões do DATASUS ficam de fora.")
+        return None
+    return {k: json.loads(a.read_text(encoding="utf-8")) for k, a in arqs.items()}
+
+
 # ------------------------------------------------------------------ montagem
 def montar():
     t = ler("site/modelo.html")
@@ -203,6 +214,7 @@ def montar():
     t = trocar(t, "__MENSAL__", compacto(planilha["mensal"]))
     t = trocar(t, "__RACA__", compacto(planilha["racaPorAno"]))
     t = trocar(t, "__GEO__", compacto(geo))
+    t = trocar(t, "__DATASUS__", compacto(datasus()).replace("</", "<\\/"))
     sobra = re.findall(r"@@[A-Z0-9:\-]+@@|__[A-Z]+__", t)
     if sobra:
         raise SystemExit(f"Marcadores não substituídos: {sobra}")
