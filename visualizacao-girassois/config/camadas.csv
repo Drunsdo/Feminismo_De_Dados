@@ -1,0 +1,5 @@
+camada,nome,tipo,arquivo,entra_de,cheio_em,volume_db,curva_volume,passa_alta_hz,copias,escala,observacao
+1,passaros,continuo,audio/fontes/wav/882084.wav,0,0,-4,1,180,1,,base de jardim; toca em todos os anos; klankbeeld (Freesound 882084)
+2,caixinha,caixinha,,15,30,-3,1,0,1,,caixinha de música (altura fixa); aparece aos poucos entre 15 e 30 notificações/mês
+3,sinos,continuo,audio/fontes/wav/881156.wav,40,60,-8,1,0,1,,sinos de vento; aparecem aos poucos entre 40 e 60/mês; nicktayloe (Freesound 881156)
+4,notificacao,evento,audio/fontes/wav/881019.wav,0,0,-10,0.333,0,1,20,um toque a cada 20 notificações; volume varia só 1/3 do jardim para nunca ficar inaudível; signaturesoundsorg (Freesound 881019)

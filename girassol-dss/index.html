@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O girassol dos determinantes</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Paleta: creme, marrom de semente, verde de folha e amarelo de girassol */
+:root{
+  color-scheme:light;
+  --fundo:#fff8e8; --cartao:#fffdf7; --linha:#e0d5c0; --linha-forte:#c4b8a7;
+  --titulo:#3d2311; --suave:#695342; --semente:#623c1f; --folha:#50722a; --folha-escura:#2f4119;
+  --petala:#e9b10d; --petala-clara:#fbefc6; --verde-claro:#eef0d8; --areia:#fbf1da;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--titulo);font:16px/1.6 var(--sans)}
+main{max-width:1340px;margin:0 auto;padding:32px 20px 48px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 10px}
+.lead{color:var(--suave);max-width:760px;margin:0 0 26px;font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.area{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:12px 12px 16px}
+.rolagem{overflow-x:auto}
+svg#flor{width:100%;min-width:560px;height:auto;display:block}
+.serif{font-family:var(--serif)}
+.parte{cursor:pointer;outline:none}
+.parte .forma{transition:stroke-width .2s, filter .2s}
+.parte:hover .forma{filter:brightness(1.04)}
+.parte.sel .forma{stroke:var(--titulo) !important;stroke-width:3.5 !important;stroke-dasharray:none !important}
+.parte:focus-visible .forma{stroke:var(--titulo) !important;stroke-width:3.5 !important}
+.petala-g{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: no-preference){
+  .abrir .petala-g{animation:abrir .7s cubic-bezier(.3,1.3,.5,1) both}
+  @keyframes abrir{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--suave);margin:8px 6px 0}
+.legenda span{display:inline-flex;align-items:center;gap:8px}
+.legenda svg{flex:none}
+.navegar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 6px 0}
+.navegar button{font:500 14px var(--sans);background:transparent;color:var(--titulo);border:1.5px solid var(--titulo);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.navegar button.forte{background:var(--titulo);color:var(--fundo)}
+.navegar button:disabled{opacity:.35;cursor:default}
+.navegar button:focus-visible{outline:3px solid var(--petala);outline-offset:2px}
+.navegar .passo{font-size:14px;color:var(--suave);margin-left:auto}
+#painel{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:24px 26px;min-height:460px}
+#painel .etapa{font-size:13px;color:var(--suave);margin:0}
+#painel h2{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1.15;margin:4px 0 12px}
+#painel h3{font-size:14px;font-weight:600;margin:18px 0 4px;color:var(--folha)}
+#painel p{margin:0}
+.selo{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px 4px 8px;margin-bottom:6px}
+.selo i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.selo.cheia{background:var(--petala-clara);color:var(--semente)} .selo.cheia i{background:var(--petala);border:1.5px solid var(--semente)}
+.selo.contorno{background:var(--verde-claro);color:var(--folha-escura)} .selo.contorno i{background:var(--cartao);border:2px solid var(--petala)}
+.selo.vazia{background:#f1ece2;color:var(--suave)} .selo.vazia i{background:transparent;border:1.5px dashed var(--linha-forte)}
+.bloco-ficha{border-left:4px solid var(--semente);background:#f6e9cc;padding:12px 14px;border-radius:0 10px 10px 0;margin-top:16px}
+.bloco-ficha h3{margin-top:0 !important;color:var(--semente) !important}
+.contagem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.contagem div{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;background:var(--fundo)}
+.contagem b{display:block;font:600 28px/1.1 var(--serif)}
+.contagem small{font-size:13px;color:var(--suave);line-height:1.3;display:block}
+.fontes{font-size:14px;color:var(--suave);padding-left:18px;margin:4px 0 0}
+.fontes a{color:inherit}
+.nota{font-size:14px;color:var(--suave);margin-top:16px !important}
+.intro{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin:0 0 26px}
+@media (max-width:960px){.intro{grid-template-columns:minmax(0,1fr);gap:14px}}
+.intro .lead{margin:0}
+.intro .lead + .lead{margin-top:10px;font-size:16px}
+.lead a, .bloco-ficha a{color:var(--semente);font-weight:600}
+.cartao-ficha{display:flex;gap:14px;align-items:flex-start;background:var(--cartao);border:1.5px solid var(--semente);border-radius:16px;padding:14px 16px;color:var(--titulo);text-decoration:none}
+.cartao-ficha svg{flex:none;margin-top:2px}
+.cartao-ficha b{display:block;font:600 17px/1.25 var(--serif)}
+.cartao-ficha small{display:block;font-size:14px;color:var(--suave);line-height:1.4;margin-top:4px}
+.cartao-ficha .abrir-pdf:focus-visible, .bloco-ficha a:focus-visible{outline:3px solid var(--petala);outline-offset:2px}
+.cartao-ficha .abrir-pdf{display:block;width:max-content;max-width:100%;margin-top:8px;font-size:14px;font-weight:600;color:var(--semente);text-decoration:underline}
+.cartao-ficha .secundario{font-weight:500;color:var(--suave);margin-top:4px}
+.bloco-ficha .links-ficha{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:14px}
+.bloco-ficha .links-ficha .manual{font-weight:500;color:var(--suave)}
+.rodape{margin-top:28px;font-size:14px;color:var(--suave)}
+.rodape a{color:var(--folha)}
+</style>
+</head>
+<body>
+<main>
+  <h1>O girassol dos determinantes</h1>
+  <div class="intro">
+    <div>
+      <p class="lead">Uma tentativa de suicídio nunca tem uma causa só. Este girassol mostra as camadas da vida que, segundo a Organização Mundial da Saúde, influenciam a saúde de uma pessoa, e quanto delas a ficha de notificação consegue registrar.</p>
+      <p class="lead">Determinantes sociais da saúde são as condições em que as pessoas nascem, crescem, vivem, trabalham e envelhecem, e também as forças que moldam essas condições, como a economia, as políticas públicas e as normas sociais. Saiba mais na <a href="https://www.who.int/health-topics/social-determinants-of-health" target="_blank" rel="noopener">página da OMS sobre determinantes sociais da saúde</a> (em inglês).</p>
+    </div>
+    <div class="cartao-ficha">
+      <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M3 2h20l8 8v28H3z" fill="#fbefc6" stroke="#623c1f" stroke-width="2" stroke-linejoin="round"/><path d="M23 2v8h8" fill="none" stroke="#623c1f" stroke-width="2" stroke-linejoin="round"/><path d="M9 18h16M9 24h16M9 30h10" stroke="#623c1f" stroke-width="2" stroke-linecap="round"/></svg>
+      <span><b>A ficha de notificação do Sisnov</b><small>Os textos citam os campos desta ficha, com a folha onde cada um aparece e a página do manual que explica como preenchê-lo.</small>
+        <a class="abrir-pdf" href="ficha_sisnov_sinan2015.pdf" target="_blank" rel="noopener">Abrir a ficha (PDF, 2 folhas) ↗</a>
+        <a class="abrir-pdf secundario" href="http://sisnov.campinas.sp.gov.br/pdf/instrutivo_sisnov-2015.pdf" target="_blank" rel="noopener">Abrir o manual de preenchimento (PDF) ↗</a></span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="area" aria-label="Girassol">
+      <div class="rolagem">
+        <svg id="flor" viewBox="0 40 900 560" role="img" aria-labelledby="flor-titulo flor-desc">
+          <title id="flor-titulo">Girassol dos determinantes sociais da saúde</title>
+          <desc id="flor-desc">Semicírculo em camadas. No centro, a mulher. Em volta, um anel verde com os determinantes intermediários, seis pétalas com os determinantes estruturais e uma faixa externa com o contexto político e econômico. O caule representa a coesão social. Cada parte está cheia, só contornada ou vazia, conforme a informação está na ficha de notificação e nos painéis públicos, só na ficha, ou em nenhum dos dois.</desc>
+        </svg>
+      </div>
+      <div class="legenda" aria-hidden="true">
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#e9b10d" stroke="#623c1f" stroke-width="1.5"/></svg>está na ficha e aparece nos painéis da prefeitura</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#fffdf7" stroke="#e9b10d" stroke-width="2.5"/></svg>está na ficha, mas não aparece nos painéis (ou aparece só em parte)</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="none" stroke="#c4b8a7" stroke-width="1.5" stroke-dasharray="3 3"/></svg>não está na ficha</span>
+      </div>
+      <div class="navegar">
+        <button id="anterior" type="button">← Anterior</button>
+        <button id="proximo" type="button" class="forte">Percorrer do centro para fora →</button>
+        <button id="geral" type="button">Visão geral</button>
+        <span class="passo" id="passo" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <aside id="painel" aria-live="polite"><p>Carregando…</p></aside>
+  </div>
+
+  <p class="rodape">Se você precisar de ajuda, ligue 188 · CVV – Centro de Valorização da Vida · Ligação gratuita, 24 horas · também por chat e e-mail em <a href="https://cvv.org.br">cvv.org.br</a></p>
+</main>
+
+<!-- Conteúdo: vem de determinantes.csv. A versão de arquivo único preenche este bloco. -->
+<script type="text/plain" id="dados-embutidos"></script>
+
+<script>
+(() => {
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const C = {semente:"#623c1f", folha:"#50722a", folhaEscura:"#2f4119", petala:"#e9b10d", petalaClara:"#fbefc6",
+  titulo:"#3d2311", suave:"#695342", fundo:"#fff8e8", cartao:"#fffdf7", linha:"#e0d5c0", linhaForte:"#c4b8a7",
+  verdeClaro:"#eef0d8", verdeMedio:"#c9d7a4", areia:"#fbf1da"};
+const CX = 450, CY = 470;
+const R = {miolo:86, anelIn:90, anelOut:196, petalaBase:200, petalaPonta:334, faixaIn:346, faixaOut:398};
+const NOME_PARTE = {miolo:"Centro", anel:"Anel verde · determinante intermediário", petala:"Pétala · determinante estrutural", caule:"Caule · atravessa todas as camadas", faixa:"Faixa externa · contexto político e econômico"};
+const SELO = {cheia:"Está na ficha e nos painéis", contorno:"Está na ficha, mas não nos painéis (ou só em parte)", vazia:"Não está na ficha"};
+const MANUAL = "http://sisnov.campinas.sp.gov.br/pdf/instrutivo_sisnov-2015.pdf";
+const FICHA = "ficha_sisnov_sinan2015.pdf";
+
+let itens = [], porId = {}, atual = -1;
+
+/* ---------- CSV ---------- */
+function lerCSV(texto){
+  texto = texto.replace(/^﻿/, "");
+  const linhas = []; let campo = "", linha = [], aspas = false;
+  for (let i = 0; i < texto.length; i++){
+    const c = texto[i];
+    if (aspas){ if (c === '"'){ if (texto[i+1] === '"'){ campo += '"'; i++; } else aspas = false; } else campo += c; }
+    else if (c === '"') aspas = true;
+    else if (c === ";"){ linha.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && texto[i+1] === "\n") i++; linha.push(campo); campo = ""; if (linha.some(v => v !== "")) linhas.push(linha); linha = []; }
+    else campo += c;
+  }
+  linha.push(campo); if (linha.some(v => v !== "")) linhas.push(linha);
+  const cab = linhas.shift().map(s => s.trim());
+  return linhas.map(l => { const o = {}; cab.forEach((k, j) => o[k] = (l[j] || "").trim()); return o; });
+}
+async function carregar(){
+  const emb = document.getElementById("dados-embutidos").textContent.trim();
+  if (emb) return lerCSV(emb);
+  const r = await fetch("determinantes.csv", {cache:"no-cache"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return lerCSV(await r.text());
+}
+
+/* ---------- geometria ---------- */
+function el(tag, attrs = {}, pai){ const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (pai) pai.appendChild(e); return e; }
+function txt(pai, x, y, s, attrs = {}){ const t = el("text", Object.assign({x, y, fill:C.titulo}, attrs), pai); t.textContent = s; return t; }
+const rad = g => g * Math.PI / 180;
+const pt = (r, g) => [CX + r * Math.cos(rad(g)), CY - r * Math.sin(rad(g))];
+function setor(rIn, rOut, g1, g2){
+  const [a,b] = pt(rOut, g1), [c,d] = pt(rOut, g2), [e,f] = pt(rIn, g2), [g,h] = pt(rIn, g1);
+  return `M${a} ${b}A${rOut} ${rOut} 0 0 1 ${c} ${d}L${e} ${f}A${rIn} ${rIn} 0 0 0 ${g} ${h}Z`;
+}
+function arco(r, g1, g2){ const [a,b] = pt(r, g1), [c,d] = pt(r, g2); return `M${a} ${b}A${r} ${r} 0 0 1 ${c} ${d}`; }
+function quebrar(s, max){ const out = []; let at = ""; for (const p of s.split(" ")){ if ((at + " " + p).trim().length > max && at){ out.push(at); at = p; } else at = (at + " " + p).trim(); } if (at) out.push(at); return out; }
+function estilo(estado, parte){
+  const cor = parte === "anel" ? {cheio:C.folha, claro:C.verdeClaro, borda:C.folha} : parte === "faixa" ? {cheio:C.petala, claro:C.areia, borda:C.petala} : {cheio:C.petala, claro:C.cartao, borda:C.petala};
+  if (estado === "cheia") return {fill:cor.cheio, stroke:C.semente, "stroke-width":1.6};
+  if (estado === "contorno") return {fill:cor.claro, stroke:cor.borda, "stroke-width":2.6};
+  return {fill:C.fundo, stroke:C.linhaForte, "stroke-width":1.5, "stroke-dasharray":"5 4"};
+}
+function parteG(svg, item){
+  const g = el("g", {class:"parte", tabindex:0, role:"button", "data-id":item.id, "aria-label":`${item.titulo}. ${SELO[item.estado]}.`}, svg);
+  g.addEventListener("click", () => ir(item.ordem));
+  g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); ir(item.ordem); } });
+  return g;
+}
+
+/* ---------- desenho ---------- */
+function desenhar(){
+  const svg = document.getElementById("flor");
+  const defs = el("defs", {}, svg);
+  const corPorEstado = e => e === "cheia" ? C.titulo : e === "contorno" ? C.titulo : C.suave;
+
+  /* faixa externa: contexto */
+  const faixa = itens.filter(i => i.parte === "faixa");
+  const passoF = 180 / faixa.length;
+  faixa.forEach((it, k) => {
+    const g1 = 180 - k*passoF, g2 = g1 - passoF;
+    const g = parteG(svg, it);
+    el("path", Object.assign({d:setor(R.faixaIn, R.faixaOut, g1 - 0.6, g2 + 0.6), class:"forma"}, estilo(it.estado, "faixa")), g);
+    const id = "arco-" + it.id;
+    el("path", {id, d:arco((R.faixaIn + R.faixaOut)/2 - 6, g1, g2), fill:"none"}, defs);
+    const t = el("text", {"font-size":17, fill:corPorEstado(it.estado), "font-style": it.estado === "vazia" ? "italic" : "normal", "text-anchor":"middle"}, g);
+    const tp = el("textPath", {href:"#" + id, startOffset:"50%"}, t); tp.textContent = it.rotulo;
+  });
+
+  /* pétalas: determinantes estruturais */
+  const petalas = itens.filter(i => i.parte === "petala");
+  const passoP = 180 / petalas.length;
+  const grupoPetalas = el("g", {class:"abrir"}, svg);
+  const deco = el("g", {"aria-hidden":"true", "pointer-events":"none"}, grupoPetalas);
+  for (let k = 0; k <= petalas.length; k++){
+    const a = 180 - k * passoP, hd = passoP * 0.22, r0 = R.petalaBase, r1 = R.petalaPonta - 34, L = r1 - r0;
+    if (a <= 2 || a >= 178) continue;
+    const P = (r, g) => pt(r, g).join(" ");
+    el("path", {d:`M${P(r0, a + hd)}C${P(r0 + L*0.5, a + hd*1.4)} ${P(r1 - L*0.2, a + hd)} ${P(r1, a)}C${P(r1 - L*0.2, a - hd)} ${P(r0 + L*0.5, a - hd*1.4)} ${P(r0, a - hd)}Z`, fill:"#f6e6b4", opacity:.7}, deco);
+  }
+  petalas.forEach((it, k) => {
+    const ang = 180 - (k + 0.5) * passoP, h = passoP / 2 * 0.94;
+    const r0 = R.petalaBase, r1 = R.petalaPonta;
+    const P = (r, a) => pt(r, a).join(" ");
+    const L = r1 - r0;
+    const d = `M${P(r0, ang + h*0.8)}C${P(r0 + L*0.45, ang + h*1.08)} ${P(r1 - L*0.22, ang + h*0.75)} ${P(r1, ang)}C${P(r1 - L*0.22, ang - h*0.75)} ${P(r0 + L*0.45, ang - h*1.08)} ${P(r0, ang - h*0.8)}Z`;
+    const [px, py] = pt(r0 + (r1 - r0) * 0.52, ang);
+    const g = parteG(grupoPetalas, it);
+    const pg = el("g", {class:"petala-g", style:`animation-delay:${k*90}ms`}, g);
+    el("path", Object.assign({d, class:"forma"}, estilo(it.estado, "petala")), pg);
+    const linhas = quebrar(it.rotulo, 11);
+    linhas.forEach((l, i) => txt(pg, px, py + 6 + (i - (linhas.length-1)/2) * 19, l, {"text-anchor":"middle", class:"serif", "font-size": l.length > 10 ? 14 : 17, "font-weight":600, fill:corPorEstado(it.estado), "font-style": it.estado === "vazia" ? "italic" : "normal"}));
+  });
+
+  /* anel verde: determinantes intermediários */
+  const anel = itens.filter(i => i.parte === "anel");
+  const passoA = 180 / anel.length;
+  anel.forEach((it, k) => {
+    const g1 = 180 - k*passoA, g2 = g1 - passoA;
+    const g = parteG(svg, it);
+    el("path", Object.assign({d:setor(R.anelIn, R.anelOut, g1 - 0.8, g2 + 0.8), class:"forma"}, estilo(it.estado, "anel")), g);
+    const linhas = quebrar(it.rotulo, 14);
+    const raios = linhas.length === 1 ? [146] : [158, 134];
+    linhas.forEach((l, i) => {
+      const id = `arco-${it.id}-${i}`;
+      el("path", {id, d:arco(raios[i], g1, g2), fill:"none"}, defs);
+      const t = el("text", {"font-size": l.length > 12 ? 12.5 : 14, "font-weight":600, fill: it.estado === "cheia" ? C.fundo : C.folhaEscura, "text-anchor":"middle"}, g);
+      const tp = el("textPath", {href:"#" + id, startOffset:"50%"}, t); tp.textContent = l;
+    });
+  });
+
+  /* miolo */
+  const mi = porId.miolo, gm = parteG(svg, mi);
+  el("path", {d:`M${CX-R.miolo} ${CY}A${R.miolo} ${R.miolo} 0 0 1 ${CX+R.miolo} ${CY}Z`, fill:C.semente, stroke:C.semente, "stroke-width":1.6, class:"forma"}, gm);
+  for (let rr = 22; rr < R.miolo - 8; rr += 13){
+    for (let a = 8; a < 180; a += 1800 / (rr * 2.2)){ const [x, y] = pt(rr, a); if (y < CY - 40 || Math.abs(x - CX) > 46) el("circle", {cx:x, cy:y, r:1.8, fill:"#8a5a2e"}, gm); }
+  }
+  txt(gm, CX, CY - 22, mi.rotulo, {"text-anchor":"middle", class:"serif", "font-size":19, "font-weight":600, fill:C.fundo});
+
+  /* chão e caule: coesão social */
+  el("line", {x1:40, y1:CY, x2:860, y2:CY, stroke:C.linhaForte, "stroke-width":1.2}, svg);
+  const co = porId.coesao, gc = parteG(svg, co);
+  const st = estilo(co.estado, "caule");
+  el("path", {d:`M${CX} ${CY}C${CX+4} ${CY+40} ${CX-4} ${CY+70} ${CX} ${CY+108}`, fill:"none", stroke:C.folha, "stroke-width":7, "stroke-linecap":"round", class:"forma"}, gc);
+  el("path", {d:`M${CX} ${CY+52}C${CX-18} ${CY+36} ${CX-48} ${CY+40} ${CX-58} ${CY+52}C${CX-40} ${CY+64} ${CX-16} ${CY+62} ${CX} ${CY+52}Z`, fill: co.estado === "vazia" ? C.fundo : C.folha, stroke:C.folha, "stroke-width":2, "stroke-dasharray": co.estado === "vazia" ? "4 3" : "none", class:"forma"}, gc);
+  el("path", {d:`M${CX} ${CY+80}C${CX+18} ${CY+64} ${CX+48} ${CY+68} ${CX+58} ${CY+80}C${CX+40} ${CY+92} ${CX+16} ${CY+90} ${CX} ${CY+80}Z`, fill: co.estado === "vazia" ? C.fundo : C.folha, stroke:C.folha, "stroke-width":2, "stroke-dasharray": co.estado === "vazia" ? "4 3" : "none", class:"forma"}, gc);
+  el("rect", {x:CX-70, y:CY+4, width:140, height:110, fill:"transparent"}, gc);
+  txt(gc, CX + 74, CY + 58, co.rotulo, {class:"serif", "font-size":17, "font-weight":600, fill:C.suave, "font-style":"italic"});
+  txt(gc, CX + 74, CY + 80, "atravessa todas as camadas", {"font-size":14, fill:C.suave});
+  void st;
+
+}
+
+/* ---------- painel ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fontes(it){
+  const li = [];
+  for (let i = 1; i <= 3; i++){ const r = it[`fonte${i}_rotulo`], u = it[`fonte${i}_url`]; if (r) li.push(u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(r)}</a></li>` : `<li>${esc(r)}</li>`); }
+  return li.length ? `<h3>Fontes</h3><ul class="fontes">${li.join("")}</ul>` : "";
+}
+function visaoGeral(){
+  const sem = itens.filter(i => i.parte !== "miolo");
+  const n = e => sem.filter(i => i.estado === e).length;
+  document.getElementById("painel").innerHTML =
+    `<p class="etapa">Como ler</p><h2>O que a ficha enxerga</h2>` +
+    `<p>O girassol segue o modelo de determinantes sociais da saúde da OMS. De fora para dentro, ele vai do contexto político e econômico até a vida de cada mulher, passando pela posição social (as pétalas) e pelas condições de vida (o anel verde). A coesão social atravessa tudo e aparece como o caule.</p>` +
+    `<div class="contagem"><div><b>${n("cheia")}</b><small>estão na ficha e aparecem nos painéis</small></div><div><b>${n("contorno")}</b><small>estão na ficha, mas fora dos painéis ou só em parte</small></div><div><b>${n("vazia")}</b><small>não estão na ficha</small></div></div>` +
+    `<p>Dos ${sem.length} determinantes do desenho, a ficha de notificação do Sisnov registra ${n("cheia") + n("contorno")}, e só ${n("cheia")} aparecem por inteiro nos painéis públicos. O contexto e a coesão social ficam inteiramente de fora.</p>` +
+    `<p class="nota">Clique numa parte do girassol ou use o botão para percorrer do centro para fora. Todas as pétalas têm o mesmo tamanho porque não medimos o peso de cada determinante, e nenhuma delas explica sozinha uma tentativa de suicídio.</p>` +
+    `<h3>Fonte do modelo</h3><ul class="fontes"><li><a href="https://dssbr.ensp.fiocruz.br/wp-content/uploads/2013/03/9789241500852_eng.pdf" target="_blank" rel="noopener">Solar e Irwin, A conceptual framework for action on the social determinants of health (OMS, 2010)</a></li></ul>`;
+}
+function lista(v){ return (v || "").split(",").map(p => p.trim()).filter(Boolean); }
+function rotPag(pgs, um, varios){ return pgs.length === 1 ? `${um} ${pgs[0]}` : `${varios} ${pgs.slice(0, -1).join(", ")} e ${pgs[pgs.length - 1]}`; }
+function linkManual(it){
+  const fo = lista(it.ficha_folhas), mp = lista(it.manual_paginas);
+  const ficha = fo.length
+    ? `<a href="${FICHA}#page=${esc(fo[0])}" target="_blank" rel="noopener">Ver na ficha do Sisnov, ${esc(rotPag(fo, "folha", "folhas"))} ↗</a>`
+    : `<a href="${FICHA}" target="_blank" rel="noopener">Ver a ficha do Sisnov ↗</a>`;
+  const manual = mp.length
+    ? `<a class="manual" href="${MANUAL}#page=${esc(mp[0])}" target="_blank" rel="noopener">Como preencher: manual, ${esc(rotPag(mp, "p.", "pp."))} ↗</a>` : "";
+  return `<div class="links-ficha">${ficha}${manual}</div>`;
+}
+function mostrar(it){
+  document.getElementById("painel").innerHTML =
+    `<p class="etapa">${esc(NOME_PARTE[it.parte])}</p><h2>${esc(it.titulo)}</h2>` +
+    `<span class="selo ${esc(it.estado)}"><i></i>${esc(SELO[it.estado])}</span>` +
+    `<h3>O que é</h3><p>${esc(it.o_que_e)}</p>` +
+    `<h3>O que os estudos dizem</h3><p>${esc(it.literatura)}</p>` +
+    `<div class="bloco-ficha"><h3>A ficha registra?</h3><p>${esc(it.ficha)}</p>${linkManual(it)}</div>` + fontes(it);
+}
+function ir(n){
+  atual = n;
+  document.querySelectorAll(".parte").forEach(g => g.classList.toggle("sel", +porId[g.dataset.id].ordem === n));
+  const passo = document.getElementById("passo"), ant = document.getElementById("anterior"), prox = document.getElementById("proximo");
+  if (n < 0){ visaoGeral(); passo.textContent = ""; ant.disabled = true; prox.textContent = "Percorrer do centro para fora →"; return; }
+  mostrar(itens[n]);
+  passo.textContent = `${n + 1} de ${itens.length}`;
+  ant.disabled = false;
+  prox.textContent = n === itens.length - 1 ? "Voltar à visão geral" : "Próximo →";
+}
+
+carregar().then(lista => {
+  itens = lista.map(i => Object.assign(i, {ordem: +i.ordem})).sort((a, b) => a.ordem - b.ordem);
+  itens.forEach((it, k) => { it.ordem = k; porId[it.id] = it; });
+  if (!porId.miolo || !porId.coesao) throw new Error("o CSV precisa das linhas miolo e coesao");
+  desenhar(); ir(-1);
+  const rol = document.querySelector(".rolagem");
+  rol.scrollLeft = (rol.scrollWidth - rol.clientWidth) / 2;
+  document.getElementById("proximo").addEventListener("click", () => ir(atual >= itens.length - 1 ? -1 : atual + 1));
+  document.getElementById("anterior").addEventListener("click", () => ir(atual - 1));
+  document.getElementById("geral").addEventListener("click", () => ir(-1));
+}).catch(e => {
+  document.getElementById("painel").innerHTML = `<h2>Não consegui ler determinantes.csv</h2><p>${esc(e.message || e)}</p><p>Se você abriu o arquivo direto do computador, o navegador bloqueia a leitura. Rode <code>python gerar_arquivo_unico.py</code> e abra o arquivo gerado, ou rode <code>python -m http.server</code> nesta pasta. No GitHub Pages funciona sem isso.</p>`;
+});
+})();
+</script>
+</body>
+</html>

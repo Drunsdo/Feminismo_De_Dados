@@ -1,0 +1,6 @@
+# Versões testadas em 28/11/2026, com Python 3.13
+numpy==2.5.3
+scipy==1.18.1
+pillow==12.3.0
+openpyxl==3.1.5
+imageio-ffmpeg==0.6.0

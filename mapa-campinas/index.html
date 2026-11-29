@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa dos distritos de saúde de Campinas</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Paleta: creme, marrom de semente, verde de folha; o mapa usa tons de amarelo (Setembro Amarelo) */
+:root{
+  color-scheme:light;
+  --fundo:#fff8e8; --cartao:#fffdf7; --linha:#e0d5c0; --linha-forte:#c4b8a7;
+  --titulo:#3d2311; --texto:#3d2311; --suave:#695342; --folha:#50722a; --folha-escura:#2f4119; --petala:#e9b10d;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 var(--sans)}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 48px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 10px;color:var(--titulo)}
+.lead{color:var(--suave);max-width:760px;margin:0 0 22px;font-size:17px}
+.controles{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:16px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl-rotulo{font-size:13px;color:var(--suave)}
+.seg{display:inline-flex;border:1.5px solid var(--titulo);border-radius:999px;overflow:hidden}
+.seg button{font:500 14px var(--sans);background:transparent;color:var(--titulo);border:0;padding:8px 16px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--titulo)}
+.seg button[aria-pressed="true"]{background:var(--titulo);color:var(--fundo)}
+.seg button:focus-visible{outline:3px solid var(--petala);outline-offset:-3px}
+.grade{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:18px 20px}
+#mapa{position:relative}
+#mapa svg{display:block;width:100%;height:auto}
+.distrito{stroke:#fff8e8;stroke-width:1.5;cursor:pointer;transition:opacity .15s}
+.distrito:hover{opacity:.88}
+.distrito.sel{stroke:var(--titulo);stroke-width:3}
+.distrito:focus-visible{outline:none;stroke:var(--folha);stroke-width:4}
+.contorno{fill:none;stroke:var(--titulo);stroke-width:2;pointer-events:none}
+.rot-nome{font:600 14px var(--sans);text-anchor:middle;pointer-events:none}
+.rot-valor{font:500 15px var(--sans);text-anchor:middle;pointer-events:none}
+.escala text{font:12px var(--sans);fill:var(--suave)}
+.dica{position:absolute;pointer-events:none;background:var(--titulo);color:var(--fundo);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:220px;z-index:2}
+.dica.on{opacity:1}
+.dica b{display:block;font-size:14px}
+.legenda{margin-top:10px}
+.legenda-titulo{font-size:13px;color:var(--suave)}
+.faixa{position:relative;height:14px;border-radius:7px;margin:6px 0 4px}
+.marca{position:absolute;top:-3px;width:2px;height:20px;background:var(--titulo);border-radius:1px}
+.legenda-ext{display:flex;justify-content:space-between;font-size:13px;color:var(--suave)}
+.nota{font-size:13px;color:var(--suave);margin:10px 0 0}
+.painel{display:flex;flex-direction:column;gap:16px}
+#detalhe h2{font-family:var(--serif);font-size:26px;font-weight:600;margin:0;line-height:1.15}
+.grande{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;margin-top:6px}
+.unidade{font-size:14px;color:var(--suave)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:15px}
+dt{color:var(--suave)} dd{margin:0;text-align:right;font-weight:500}
+.link{font:500 14px var(--sans);background:none;border:0;color:var(--folha);padding:0;margin-top:12px;cursor:pointer;text-decoration:underline}
+.ranking-titulo{font-size:14px;font-weight:600;margin:0 0 8px}
+.ranking{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ranking button{width:100%;display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;background:none;border:0;border-radius:8px;padding:5px 6px;font:14px var(--sans);color:var(--titulo);cursor:pointer;text-align:left}
+.ranking button:hover,.ranking button[aria-pressed="true"]{background:#f6ecd4}
+.barra{height:10px;background:#f1e7d2;border-radius:5px;overflow:hidden}
+.barra span{display:block;height:100%;border-radius:5px}
+.ranking .v{font-variant-numeric:tabular-nums;font-weight:500}
+details.alerta{background:#f6e9cc;border-left:4px solid #623c1f;border-radius:0 12px 12px 0;padding:12px 14px}
+details.alerta summary{cursor:pointer;font-weight:600}
+details.alerta p{margin:8px 0 0;font-size:15px}
+details.tabela{margin-top:22px}
+details.tabela summary{cursor:pointer;font-weight:600;color:var(--folha)}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--linha);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:14px;color:var(--suave)}
+.rodape{margin-top:28px;font-size:14px;color:var(--suave)}
+.rodape a{color:var(--folha)}
+.erro{color:#8a2b1a}
+</style>
+</head>
+<body>
+<main>
+  <h1>Onde elas moravam</h1>
+  <p class="lead">Notificações de tentativa de suicídio de mulheres em Campinas (2017 a outubro de 2026), pelos seis distritos de saúde de residência. Clique num distrito, no mapa ou na lista.</p>
+
+  <div class="controles">
+    <div class="ctl"><span class="ctl-rotulo" id="r-ind">Indicador</span>
+      <div class="seg" role="group" aria-labelledby="r-ind"><button type="button" data-ind="inc" aria-pressed="true">Incidência</button><button type="button" data-ind="casos" aria-pressed="false">Notificações</button></div></div>
+    <div class="ctl"><span class="ctl-rotulo" id="r-idade">Idade</span>
+      <div class="seg" role="group" aria-labelledby="r-idade"><button type="button" data-idade="todas" aria-pressed="true">Todas as idades</button><button type="button" data-idade="20" aria-pressed="false">20 anos ou mais</button></div></div>
+  </div>
+
+  <div class="grade">
+    <div class="cartao">
+      <div id="mapa"><div class="dica" id="dica" role="status" aria-live="polite"></div></div>
+      <div class="legenda">
+        <span class="legenda-titulo" id="legenda-titulo"></span>
+        <div class="faixa" id="faixa"></div>
+        <div class="legenda-ext"><span id="leg-min"></span><span id="leg-max"></span></div>
+      </div>
+      <p class="nota">Incidência acumulada no período, calculada pelo painel da Prefeitura sobre a população total de cada distrito (todas as idades, homens e mulheres). Serve para comparar distritos de tamanhos diferentes, mas não é uma taxa por 100 mil mulheres. As divisas entre distritos são aproximadas.</p>
+    </div>
+    <div class="painel">
+      <div class="cartao" id="detalhe" aria-live="polite"></div>
+      <div class="cartao"><p class="ranking-titulo" id="ranking-titulo"></p><ul class="ranking" id="ranking"></ul></div>
+      <details class="alerta">
+        <summary>Por que o Suleste precisa de contexto?</summary>
+        <p>O distrito Suleste foi criado em 2024, com bairros que antes eram dos distritos Sul e Leste. Quando o território muda, os números mudam junto, mesmo que nada tenha mudado na vida das pessoas. Uma queda no Sul ou no Leste depois de 2024 não é, por si só, queda da violência.</p>
+      </details>
+    </div>
+  </div>
+
+  <details class="tabela">
+    <summary>Ver os dados em tabela</summary>
+    <table id="tabela"></table>
+  </details>
+
+  <p class="rodape">Se você precisar de ajuda, ligue 188 · CVV – Centro de Valorização da Vida · Ligação gratuita, 24 horas · também por chat e e-mail em <a href="https://cvv.org.br">cvv.org.br</a></p>
+</main>
+
+<script src="d3.v7.min.js"></script>
+<!-- Dados: vêm da pasta dados/. A versão de arquivo único preenche este bloco. -->
+<script type="application/json" id="dados-embutidos"></script>
+
+<script>
+(() => {
+"use strict";
+const PALETA = ["#FFF3B0", "#FFE066", "#FFC93C", "#F5A800", "#D98200", "#9C5A00"];
+const NF = new Intl.NumberFormat("pt-BR"), NF1 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const PCT = v => NF1.format(v * 100) + "%";
+const st = {ind: "inc", idade: "todas", sel: null};
+let D = [], distritos, municipio;
+
+/* ---------- leitura dos dados ---------- */
+async function carregar() {
+  const emb = document.getElementById("dados-embutidos").textContent.trim();
+  if (emb) return JSON.parse(emb);
+  const get = (f, tipo) => fetch(f, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(f); return r[tipo](); });
+  const [dist, mun, csv] = await Promise.all([
+    get("dados/distritos_saude_campinas.geojson", "json"),
+    get("dados/limite_municipio_campinas.geojson", "json"),
+    get("dados/notificacoes_por_distrito.csv", "text")]);
+  return {distritos: dist, municipio: mun, csv};
+}
+function lerCSV(txt) {
+  const num = s => +String(s).replace(/\./g, "").replace(",", ".");
+  const [cab, ...linhas] = txt.replace(/^﻿/, "").trim().split(/\r?\n/).map(l => l.split(";"));
+  return linhas.map(l => Object.fromEntries(cab.map((c, i) => [c.trim(), i ? num(l[i]) : l[i].trim()])));
+}
+
+/* ---------- projeção: graus -> km em torno do centro do município (plano) ---------- */
+function projetarKm(fc, lon0, lat0) {
+  const k = Math.PI / 180 * 6371, c = Math.cos(lat0 * Math.PI / 180);
+  const pt = ([lon, lat]) => [(lon - lon0) * k * c, (lat - lat0) * k];
+  return {pt, mapear: f => ({...f, geometry: {type: "Polygon", coordinates: f.geometry.coordinates.map(an => an.map(pt))}})};
+}
+
+/* ---------- indicadores ---------- */
+const val = d => st.idade === "todas" ? (st.ind === "inc" ? d.incidencia_100mil : d.notificacoes) : (st.ind === "inc" ? d.incidencia_20mais : d.notificacoes_20mais);
+const casos = d => st.idade === "todas" ? d.notificacoes : d.notificacoes_20mais;
+const fmt = v => st.ind === "inc" ? NF1.format(v) : NF.format(v);
+const unidade = () => st.ind === "inc" ? "por 100 mil hab." : "notificações";
+const cor = d3.interpolateRgbBasis(PALETA);
+function dominio() { const v = D.map(val), lo = d3.min(v), hi = d3.max(v); return [lo - (hi - lo) * 0.06, hi]; }
+const t = d => { const [a, b] = dominio(); return (val(d) - a) / (b - a); };
+
+/* ---------- desenho ---------- */
+const caixa = document.getElementById("mapa"), dica = document.getElementById("dica");
+let proj0;
+function desenharMapa() {
+  const w = caixa.clientWidth; if (!w) return;
+  const h = Math.round(Math.min(w * 0.86, 680));
+  const svg = d3.select(caixa).selectAll("svg").data([0]).join("svg")
+    .attr("viewBox", `0 0 ${w} ${h}`).attr("role", "group").attr("aria-label", "Mapa dos seis distritos de saúde de Campinas");
+  const proj = d3.geoIdentity().reflectY(true).fitExtent([[8, 8], [w - 8, h - 40]], municipio), path = d3.geoPath(proj);
+  const gd = svg.selectAll("g.distritos").data([0]).join("g").attr("class", "distritos");
+  gd.selectAll("path.distrito").data(distritos, f => f.properties.distrito).join("path")
+    .attr("class", f => "distrito" + (st.sel === f.properties.distrito ? " sel" : ""))
+    .attr("d", path).attr("fill", f => cor(t(f.d)))
+    .attr("tabindex", 0).attr("role", "button").attr("aria-pressed", f => String(st.sel === f.properties.distrito))
+    .attr("aria-label", f => `${f.properties.distrito}: ${fmt(val(f.d))} ${unidade()}`)
+    .on("click", (e, f) => selecionar(f.properties.distrito))
+    .on("keydown", (e, f) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selecionar(f.properties.distrito); } })
+    .on("pointermove", (e, f) => {
+      if (e.pointerType === "touch") return;
+      const r = caixa.getBoundingClientRect();
+      dica.innerHTML = `<b>${f.properties.distrito}</b>${fmt(val(f.d))} ${unidade()}` + (st.ind === "inc" ? `<br>${NF.format(casos(f.d))} notificações` : "");
+      dica.style.left = Math.min(e.clientX - r.left + 14, r.width - 230) + "px"; dica.style.top = (e.clientY - r.top + 14) + "px"; dica.classList.add("on");
+    })
+    .on("pointerleave", () => dica.classList.remove("on"));
+  gd.selectAll("path.distrito.sel").raise();   // o selecionado fica por cima dos vizinhos, mas abaixo dos rótulos
+  svg.selectAll("path.contorno").data([municipio]).join("path").attr("class", "contorno").attr("d", path);
+  const fs = Math.max(11, Math.min(15, w / 42));
+  const R = svg.selectAll("g.rot").data(distritos, f => f.properties.distrito).join(en => {
+    const g = en.append("g").attr("class", "rot").attr("aria-hidden", "true");
+    g.append("text").attr("class", "rot-nome"); g.append("text").attr("class", "rot-valor"); return g; });
+  const tinta = f => t(f.d) > 0.72 ? "#ffffff" : "#3d2311";
+  R.select(".rot-nome").attr("y", -fs * 0.3).style("font-size", fs + "px").attr("fill", tinta).text(f => f.properties.distrito);
+  R.select(".rot-valor").attr("y", fs).style("font-size", fs * 1.08 + "px").attr("fill", tinta).text(f => fmt(val(f.d)));
+  R.each(function (f) {
+    const p = proj(f.rotulo); d3.select(this).attr("transform", `translate(${p})`);
+    const bb = this.getBBox(); let dx = 0;
+    if (p[0] + bb.x < 4) dx = 4 - (p[0] + bb.x);
+    if (p[0] + bb.x + bb.width > w - 4) dx = w - 4 - (p[0] + bb.x + bb.width);
+    d3.select(this).attr("transform", `translate(${p[0] + dx},${p[1]})`);
+  });
+  // escala gráfica de 10 km (as coordenadas estão em km)
+  const px = Math.abs(proj([10, 0])[0] - proj([0, 0])[0]), sx = 14, sy = h - 22;
+  const e = svg.selectAll("g.escala").data([0]).join("g").attr("class", "escala").attr("aria-hidden", "true"); e.selectAll("*").remove();
+  e.append("rect").attr("x", sx).attr("y", sy).attr("width", px / 2).attr("height", 6).attr("fill", "#3d2311");
+  e.append("rect").attr("x", sx + px / 2).attr("y", sy).attr("width", px / 2).attr("height", 6).attr("fill", "#fff").attr("stroke", "#3d2311");
+  [[0, "0"], [px / 2, "5"], [px, "10 km"]].forEach(([dx, s]) => e.append("text").attr("x", sx + dx).attr("y", sy - 5).attr("text-anchor", dx ? "middle" : "start").text(s));
+}
+function desenharLegenda() {
+  const [a, b] = dominio();
+  document.getElementById("legenda-titulo").textContent = st.ind === "inc" ? "Incidência acumulada por 100 mil habitantes" : "Número de notificações";
+  const faixa = document.getElementById("faixa");
+  faixa.style.background = "linear-gradient(90deg," + d3.range(0, 1.0001, 0.1).map(cor).join(",") + ")";
+  faixa.replaceChildren(...D.map(d => { const m = document.createElement("span"); m.className = "marca"; m.style.left = ((val(d) - a) / (b - a) * 100) + "%"; m.title = d.distrito + ": " + fmt(val(d)); return m; }));
+  const v = D.map(val);
+  document.getElementById("leg-min").textContent = fmt(d3.min(v)) + " · " + D[d3.minIndex(v)].distrito;
+  document.getElementById("leg-max").textContent = D[d3.maxIndex(v)].distrito + " · " + fmt(d3.max(v));
+}
+function desenharPainel() {
+  const det = document.getElementById("detalhe"), tot = d3.sum(D, casos);
+  if (!st.sel) {
+    det.innerHTML = `<h2>Campinas</h2><div class="grande">${NF.format(tot)}</div><div class="unidade">${st.idade === "todas" ? "notificações com distrito informado" : "notificações de mulheres de 20 anos ou mais com distrito informado"}</div><p class="unidade" style="margin-top:10px">Clique em um distrito para ver os detalhes.</p>`;
+  } else {
+    const d = D.find(x => x.distrito === st.sel), pos = D.slice().sort((x, y) => val(y) - val(x)).indexOf(d) + 1;
+    det.innerHTML = `<h2>${d.distrito}</h2><div class="grande">${fmt(val(d))}</div><div class="unidade">${unidade()}</div>
+      <dl><dt>Notificações</dt><dd>${NF.format(casos(d))}</dd><dt>Parcela do município</dt><dd>${PCT(casos(d) / tot)}</dd>
+      <dt>Posição</dt><dd>${pos}º de 6</dd><dt>Menores de 20 anos</dt><dd>${NF.format(d.notificacoes - d.notificacoes_20mais)} (${PCT((d.notificacoes - d.notificacoes_20mais) / d.notificacoes)})</dd></dl>`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Ver Campinas inteira"; b.onclick = () => selecionar(null); det.append(b);
+  }
+  document.getElementById("ranking-titulo").textContent = "Distritos por " + (st.ind === "inc" ? "incidência" : "notificações");
+  const ul = document.getElementById("ranking"), mx = d3.max(D, val);
+  ul.replaceChildren(...D.slice().sort((x, y) => val(y) - val(x)).map(d => {
+    const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+    b.setAttribute("aria-pressed", String(st.sel === d.distrito));
+    b.innerHTML = `<span>${d.distrito}</span><span class="barra"><span style="width:${val(d) / mx * 100}%;background:${cor(t(d))}"></span></span><span class="v">${fmt(val(d))}</span>`;
+    b.onclick = () => selecionar(d.distrito); li.append(b); return li; }));
+}
+function desenharTabela() {
+  const linhas = D.map(d => `<tr><td>${d.distrito}</td><td>${NF.format(d.notificacoes)}</td><td>${NF1.format(d.incidencia_100mil)}</td><td>${NF.format(d.notificacoes_20mais)}</td><td>${NF1.format(d.incidencia_20mais)}</td></tr>`).join("");
+  document.getElementById("tabela").innerHTML = `<thead><tr><th>Distrito</th><th>Notificações</th><th>Incidência</th><th>Notificações (20+)</th><th>Incidência (20+)</th></tr></thead><tbody>${linhas}</tbody>`;
+}
+function selecionar(n) { st.sel = (n === null || st.sel === n) ? null : n; tudo(); }
+function tudo() { desenharMapa(); desenharLegenda(); desenharPainel(); }
+document.querySelectorAll("[data-ind]").forEach(b => b.addEventListener("click", () => { st.ind = b.dataset.ind; document.querySelectorAll("[data-ind]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); tudo(); }));
+document.querySelectorAll("[data-idade]").forEach(b => b.addEventListener("click", () => { st.idade = b.dataset.idade; document.querySelectorAll("[data-idade]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); tudo(); }));
+
+carregar().then(dados => {
+  D = lerCSV(dados.csv);
+  const anel = dados.municipio.features[0].geometry.coordinates[0];
+  const lon0 = d3.mean(anel, p => p[0]), lat0 = d3.mean(anel, p => p[1]), P = projetarKm(null, lon0, lat0);
+  municipio = P.mapear(dados.municipio.features[0]);
+  distritos = dados.distritos.features.map(f => {
+    const g = P.mapear(f); g.d = D.find(d => d.distrito === f.properties.distrito);
+    g.rotulo = P.pt([f.properties.rotulo_lon, f.properties.rotulo_lat]); return g; });
+  desenharTabela(); tudo();
+  let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(desenharMapa, 80); }).observe(caixa);
+}).catch(err => {
+  caixa.innerHTML = `<p class="erro">Não consegui ler os dados (${err.message}). Se você abriu o index.html com dois cliques, rode <code>python -m http.server</code> nesta pasta ou use <code>python gerar_arquivo_unico.py</code>. Veja o README.</p>`;
+});
+})();
+</script>
+</body>
+</html>

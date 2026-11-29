@@ -1,0 +1,7 @@
+camada,nome,tipo,arquivo,entra_a_partir_de,volume_db,passa_alta_hz,copias,observacao
+1,passaros,continuo,audio/fontes/wav/882084.wav,0,-4,180,1,base de jardim; klankbeeld (Freesound 882084)
+2,caixinha,caixinha,,0,-3,0,1,pulso musical sintetizado; a altura sobe com os dados
+3,voz,continuo,audio/fontes/wav/816688.wav,20,0,120,1,uma mulher cantarolando; pennywind (Freesound 816688)
+4,coro,continuo,audio/fontes/wav/816688.wav,35,-2,120,3,a mesma voz em 3 cópias defasadas (pequeno coro)
+5,sinos,continuo,audio/fontes/wav/881156.wav,50,-8,0,1,sinos de vento; nicktayloe (Freesound 881156)
+6,notificacao,evento_girassol,audio/fontes/wav/881019.wav,0,-8,0,1,um toque a cada girassol; signaturesoundsorg (Freesound 881019)

@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Trazer à Luz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Mundo visual único: papel claro por padrão (o que os dados mostram); a página escurece só quando a história fala do que os dados NÃO mostram, e amanhece de novo. Amarelo girassol = luz; vinho = alerta. */
+  --paper:#fff8e8;
+  --night:#24170c;
+  --sun:#e9b10d;
+  --amber:#50722a;
+  --wine:#2f4119;
+  --leaf:#50722a;
+  --display:'Fraunces',Georgia,'Times New Roman',serif;
+  --text-serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --hand:'Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  /* tokens que mudam com o tom (claro/escuro) */
+  --fg:#3d2311; --muted:#695342; --card:#fffdf7; --line:#e0d5c0; --accent:var(--amber); --track:#f1e2bd; --hatch:#a8998a;
+  color-scheme:light;
+}
+body.is-dark{--fg:#fff8e8; --muted:#d8c9b4; --card:rgba(255,248,232,.06); --line:#4a3624; --accent:var(--sun); --track:#3a2716; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--fg);font-family:var(--body);font-size:clamp(16px,1.12vw,20px);line-height:1.55;transition:background-color .5s,color .5s}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,64px);letter-spacing:-.01em}
+h3{font-size:clamp(21px,1.7vw,28px)}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,1.6vw,26px);transition:background-color .5s,border-color .5s}
+.muted{color:var(--muted)}
+.tag{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:block}
+.lead{font-size:clamp(18px,1.4vw,23px);max-width:62ch;margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,30px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:999px;padding:11px 22px;cursor:pointer;border:1.5px solid var(--accent);background:transparent;color:var(--fg)}
+.btn:hover{background:var(--accent);color:var(--paper)}
+.btn.solid{background:var(--sun);border-color:var(--sun);color:#3d2311}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.p{border-color:var(--accent);color:var(--accent)}
+.todo{border:1px dashed var(--amber);color:var(--amber);border-radius:6px;padding:0 5px;font-size:.92em}
+body.is-dark .todo{border-color:var(--sun);color:#f4dfa8}
+
+/* ---------- cabeçalho com abas ---------- */
+header.top{position:sticky;top:0;z-index:40;background:rgba(255,248,232,.94);backdrop-filter:blur(8px);border-bottom:1px solid #e0d5c0;transition:background-color .5s,border-color .5s}
+body.is-dark header.top{background:rgba(36,23,12,.92);border-color:#4a3624}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:62px}
+.brand{font-family:var(--display);font-weight:800;font-size:21px;white-space:nowrap;color:var(--fg);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand em{color:var(--amber);font-weight:600}
+body.is-dark .brand em{color:var(--sun)}
+.navtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:6px 0}
+.navtabs::-webkit-scrollbar{display:none}
+.navtabs a{font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.navtabs a:hover{color:var(--fg)}
+.navtabs a[aria-current="page"]{background:var(--fg);color:var(--paper)}
+body.is-dark .navtabs a[aria-current="page"]{background:var(--sun);color:#3d2311}
+.helpchip{font-size:13.5px;font-weight:800;color:var(--wine);border:1.5px solid var(--wine);border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap}
+body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
+.fullbtn{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+@media (max-width:700px){.fullbtn{display:none}}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--sun);width:0;z-index:60}
+
+/* girassol do canto: gira devagar e acompanha o scroll */
+#corner{position:fixed;right:18px;bottom:18px;width:66px;height:66px;z-index:45;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+#corner svg{width:100%;height:100%;display:block}
+@media (max-width:600px){#corner{width:48px;height:48px;right:10px;bottom:10px}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite}
+.spin.slow{animation-duration:40s}
+.spin.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- páginas (abas) ---------- */
+.page[hidden]{display:none}
+.chap{padding:clamp(56px,9vh,110px) 0;min-height:88vh;scroll-margin-top:62px}
+.chap.short{min-height:0}
+.next{margin-top:clamp(26px,4vh,44px);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* início */
+.hero{position:relative;overflow:hidden;min-height:calc(100vh - 62px);display:flex;align-items:center;background:radial-gradient(70% 60% at 82% 18%,rgba(232,168,56,.35) 0%,rgba(232,168,56,0) 70%),linear-gradient(180deg,#fff8e8 0%,var(--paper) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.warn{display:flex;gap:12px;max-width:620px;font-size:15px;border:1px solid #e0d5c0;background:rgba(255,253,248,.85);border-radius:12px;padding:12px 16px;margin-bottom:clamp(24px,5vh,52px)}
+.warn b{color:var(--wine)}
+.title{font-family:var(--display);font-weight:800;font-size:clamp(64px,10.5vw,184px);line-height:.88;letter-spacing:-.025em;margin:0;color:#3d2311}
+.title em{font-style:italic;font-weight:600;color:var(--sun);text-shadow:0 2px 0 rgba(154,91,0,.15)}
+.subtitle{font-size:clamp(19px,1.6vw,27px);max-width:min(34ch,48vw);margin-top:clamp(16px,3vh,28px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;max-width:min(620px,50vw)}
+#hero-field{position:absolute;right:0;bottom:0;width:min(48vw,820px);height:86%;z-index:1;pointer-events:none}
+#hero-field svg{width:100%;height:100%;display:block}
+@media (max-width:900px){#hero-field{width:100%;height:55%;opacity:.35}.subtitle,.meta{max-width:none}}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(24px,4vh,40px)}
+@media (max-width:900px){.doors{grid-template-columns:1fr}}
+.door{display:grid;gap:10px;text-decoration:none;color:var(--fg);transition:transform .2s}
+.door:hover{transform:translateY(-3px)}
+.door .ico{width:52px;height:52px}
+.door b{font-family:var(--display);font-size:24px}
+.door span{color:var(--muted);font-size:15.5px}
+
+/* palpites */
+.guesses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(22px,3vh,38px)}
+@media (max-width:1000px){.guesses{grid-template-columns:1fr}}
+.guess{display:flex;flex-direction:column;gap:14px}
+.guess .q{font-family:var(--display);font-size:clamp(20px,1.55vw,26px);font-weight:600;line-height:1.2}
+.guess .val{font-family:var(--display);font-size:clamp(40px,3.5vw,58px);font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1}
+.guess input[type=range]{width:100%;accent-color:#a87f00;height:28px}
+.guess .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.reveal{display:none;border-top:1px dashed var(--line);padding-top:14px;gap:10px}
+.revealed .reveal{display:grid}
+.rv-row{display:grid;grid-template-columns:96px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px}
+.rv-row .tr{height:14px;background:var(--track);border-radius:4px;overflow:hidden}
+.rv-row .f{display:block;height:100%;border-radius:4px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.rv-row .f.you{background:#B9AE9F}
+.rv-row .f.real{background:var(--wine)}
+.rv-row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.reveal p{font-size:15px}
+
+/* vídeo + jardim */
+.cinema{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,2.4vw,40px);margin-top:clamp(22px,3.5vh,40px);align-items:start}
+@media (max-width:1000px){.cinema{grid-template-columns:1fr}}
+.player{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#16130F;box-shadow:0 30px 70px -30px rgba(154,91,0,.55)}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.player .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#F3EDE2;background:radial-gradient(60% 70% at 50% 100%,#3A2A12 0%,#16130F 70%)}
+.player .ph-in{max-width:520px;display:grid;gap:10px;justify-items:center}
+.player .ph-in .big{font-family:var(--display);font-size:clamp(22px,2vw,32px);font-weight:600}
+.player .ph-in code{background:#2A241D;padding:2px 6px;border-radius:4px;font-size:.88em;color:#f4dfa8}
+.player-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.howto ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.howto li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;font-size:15.5px}
+.howto .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f4dfa8;color:var(--amber);font-weight:800;font-family:var(--display)}
+.human{margin-top:clamp(28px,5vh,52px);display:grid;grid-template-columns:1fr;gap:clamp(18px,3vh,32px)}
+.human-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:end}
+@media (max-width:800px){.human-top{grid-template-columns:1fr}}
+.bigclock{font-family:var(--display);font-weight:800;font-size:clamp(54px,6vw,104px);line-height:.95;color:var(--amber)}
+.chart,#garden{width:100%;position:relative}
+.chart svg,#garden svg{display:block;width:100%;height:auto}
+.g-lbl{font-family:var(--body);font-size:13px;fill:var(--fg);text-anchor:middle;font-variant-numeric:tabular-nums}
+.g-year{font-family:var(--body);font-size:12.5px;fill:var(--muted);text-anchor:middle}
+.tip{position:absolute;pointer-events:none;background:#3d2311;color:#fff8e8;font-size:14px;line-height:1.35;padding:8px 11px;border-radius:8px;max-width:240px;opacity:0;transition:opacity .12s;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip strong{display:block;font-size:15px}
+.tip.on{opacity:1}
+
+/* mapa */
+.controls{display:flex;flex-wrap:wrap;gap:14px 26px;margin:clamp(18px,3vh,30px) 0 16px}
+.ctl{display:grid;gap:6px}
+.ctl-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px;gap:3px}
+.seg button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:7px;padding:8px 14px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#3d2311;color:#f4dfa8}
+.map-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:start}
+@media (max-width:1000px){.map-grid{grid-template-columns:1fr}}
+.map-card{padding:12px 12px 16px;position:relative;background:#fffdf7}
+#map-wrap{position:relative;width:100%}
+#map-wrap svg{display:block;width:100%;height:auto;touch-action:manipulation}
+path.district{stroke:#3d2311;stroke-width:1.1;cursor:pointer;transition:filter .15s}
+path.district:hover{filter:brightness(.95)}
+path.district.is-sel{stroke:#3d2311;stroke-width:3.2}
+path.district:focus-visible{outline:none;stroke:var(--wine);stroke-width:3.6}
+path.outline{fill:none;stroke:#3d2311;stroke-width:1.8;pointer-events:none}
+.labels text{pointer-events:none;text-anchor:middle;font-family:var(--body)}
+.lab-name{font-weight:700}
+.lab-val{font-weight:800;font-variant-numeric:tabular-nums}
+.scalebar text{fill:#695342;font-size:12px;font-family:var(--body)}
+.legend{display:grid;gap:6px;padding:6px 6px 0;color:#3d2311}
+.legend-title{font-size:14px;font-weight:700}
+.grad-wrap{position:relative;height:28px}
+.grad{height:13px;border-radius:3px;border:1px solid #e0d5c0}
+.tick{position:absolute;top:0;width:2px;height:18px;background:#3d2311;transform:translateX(-1px)}
+.grad-labels{display:flex;justify-content:space-between;font-size:13px;color:#695342}
+.map-note{font-size:14px;color:#695342;margin:12px 6px 0}
+.panel{display:grid;gap:16px}
+.bigv{font-family:var(--display);font-size:clamp(46px,4vw,64px);font-weight:800;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;margin-top:6px}
+.unit{font-size:14px;color:var(--muted);margin-top:4px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:14px 0 0;font-size:15.5px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.linkbtn{font:inherit;font-size:15px;font-weight:700;color:var(--accent);background:none;border:0;padding:0;margin-top:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rank-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.rank button{width:100%;font:inherit;display:grid;grid-template-columns:92px minmax(0,1fr) 66px;align-items:center;gap:10px;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:var(--fg);cursor:pointer;text-align:left}
+.rank button:hover{background:var(--track)}
+.rank button[aria-pressed="true"]{border-color:#3d2311;background:var(--track)}
+.rank .nm{font-size:15px;font-weight:700}
+.rank .track{height:13px;background:var(--track);border-radius:3px;overflow:hidden}
+.rank .fill{display:block;height:100%;border-radius:3px;border:1px solid rgba(92,67,16,.35)}
+.rank .v{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.alert{border:1.5px solid var(--wine);background:#f6e9cc;border-radius:14px}
+.alert summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:center;font-weight:700;color:#3d2311}
+.alert summary::-webkit-details-marker{display:none}
+.alert .sign{width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.alert .plus{margin-left:auto;color:#695342}
+.alert[open] .plus{transform:rotate(45deg)}
+.alert .body{padding:0 16px 16px;display:grid;gap:10px;font-size:15px;color:#3d2311}
+.split{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.split .box{border:1px solid #e0d5c0;background:#fffdf7;border-radius:10px;padding:10px;font-size:13.5px;text-align:center}
+.split .box b{display:block;font-size:15px;margin-bottom:4px}
+.split .arrow{font-size:22px;color:var(--wine)}
+
+/* gráficos */
+.grid line{stroke:var(--line)}
+.axis text{fill:var(--muted);font-size:12.5px;font-family:var(--body)}
+.lbl{fill:var(--fg);font-size:12.5px;font-family:var(--body);font-variant-numeric:tabular-nums}
+.lbl.m{fill:var(--muted)}
+.series-line{fill:none;stroke:#a87f00;stroke-width:2.2}
+.series-line.partial{stroke-dasharray:4 4}
+.series-area{fill:#e9b10d;opacity:.22}
+.ev-line{stroke:var(--wine);stroke-dasharray:3 3;stroke-width:1.4}
+.ev-dot{fill:var(--wine);stroke:var(--card);stroke-width:2;cursor:pointer}
+.ev-dot.on{fill:#3d2311}
+.ev-num{fill:#fff;font-size:11px;font-weight:800;text-anchor:middle;pointer-events:none;font-family:var(--body)}
+.hov-dot{fill:#a87f00;stroke:#fff;stroke-width:2}
+.hov-line{stroke:var(--muted);stroke-width:1}
+.bar{fill:#e9b10d}
+.bar.soft{fill:#f4dfa8}
+.bar.hl{fill:var(--wine)}
+.bar.alt{fill:#695342}
+.c-branca{fill:#A8B4C0} .c-negra{fill:#2F4A66} .c-amarela{fill:#e9b10d} .c-indigena{fill:#50722a} .c-ign{fill:url(#hatch)}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.sw.c-branca{background:#A8B4C0} .sw.c-negra{background:#2F4A66} .sw.c-amarela{background:#e9b10d} .sw.c-indigena{background:#50722a}
+.sw.c-ign,.hatched{background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,transparent 2px 6px)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 10px}
+.fig-title{font-weight:700;font-size:17px;margin-bottom:10px}
+figure{margin:0}
+figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
+.evbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.evbtns button{font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.evbtns button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#fff}
+.evtext{font-size:16px;min-height:3em;margin-top:10px}
+
+/* o que os dados não mostram (tom escuro) */
+.void-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);margin-top:clamp(22px,3vh,36px)}
+@media (max-width:1000px){.void-grid{grid-template-columns:1fr}}
+.gaps{display:grid;gap:9px}
+.gap-row{display:grid;grid-template-columns:190px minmax(0,1fr) 60px;gap:12px;align-items:center;font-size:15px}
+@media (max-width:600px){.gap-row{grid-template-columns:1fr 60px}.gap-row .track{grid-column:1 / -1;grid-row:2}}
+.gap-row .track{height:16px;background:var(--track);border-radius:3px;overflow:hidden}
+.gap-row .fill{display:block;height:100%}
+.gap-row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.void-cards{display:grid;gap:12px}
+.void-cards .card h3{font-size:21px;margin-bottom:6px}
+.void-cards .card p{font-size:15.5px}
+.big-quiet{font-family:var(--display);font-style:italic;font-size:clamp(26px,2.6vw,42px);max-width:30ch;line-height:1.2;margin-top:clamp(24px,4vh,40px)}
+
+/* amanhecer */
+.dawn{background:radial-gradient(80% 60% at 50% 0%,rgba(232,168,56,.28) 0%,rgba(232,168,56,0) 70%)}
+.todo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:16px}
+.todo-list li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.todo-list .petal{width:22px;height:22px;margin-top:2px}
+
+/* comparações */
+.cmp-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:end}
+@media (max-width:900px){.cmp-intro{grid-template-columns:1fr}}
+.cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(24px,4vh,40px)}
+@media (max-width:1000px){.cmp-grid{grid-template-columns:1fr}}
+.cmp .k{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.cmp h3{margin:6px 0 10px}
+.cmp .takeaway{font-size:15.5px;margin-top:12px}
+.cmp .src{font-size:13px;color:var(--muted);margin-top:8px}
+.todo-cmp{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.todo-cmp li{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:15.5px}
+.todo-cmp b{display:block}
+
+/* princípios */
+.pr-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(16px,2vw,30px);margin-top:clamp(22px,3vh,34px);align-items:start}
+@media (max-width:900px){.pr-layout{grid-template-columns:1fr}}
+.pr-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pr-list button{width:100%;text-align:left;font:inherit;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-weight:600;font-size:15.5px}
+.pr-list .n{font-family:var(--display);font-weight:800;font-size:22px;color:var(--amber)}
+.pr-list button[aria-selected="true"]{background:var(--sun);border-color:var(--sun);color:#3d2311}
+.pr-list button[aria-selected="true"] .n{color:#3d2311}
+.pr-list .star{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;display:block}
+.pr-panel{display:grid;gap:16px}
+.pr-panel .def{font-size:clamp(17px,1.3vw,21px);max-width:66ch}
+.qwh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.qwh{grid-template-columns:1fr}}
+.qwh .card{padding:14px 16px}
+.qwh b{display:block;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.qwh p{font-size:15.5px}
+.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.matrix button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:14px;cursor:pointer;display:grid;gap:6px;min-height:118px;align-content:start}
+.matrix button b{font-family:var(--display);font-size:20px}
+.matrix button span{font-size:14.5px;color:var(--muted)}
+.matrix button[aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.matrix button[aria-pressed="true"] span{color:var(--fg)}
+.dots-grid{display:flex;flex-wrap:wrap;gap:3px}
+.dots-grid i{width:9px;height:9px;border-radius:50%;background:var(--sun);display:block}
+.mini{display:grid;gap:7px}
+.mini-row{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14.5px}
+.mini-row .track{height:12px;background:var(--track);border-radius:3px;overflow:hidden}
+.mini-row .fill{display:block;height:100%;background:#e9b10d}
+.mini-row .v{text-align:right;font-variant-numeric:tabular-nums}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:800px){.quotes{grid-template-columns:1fr}}
+.quotes blockquote{margin:0;border-left:3px solid var(--sun);padding:6px 12px;font-family:var(--display);font-style:italic;font-size:17px}
+.quotes cite{display:block;font-family:var(--body);font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15.5px}
+.checklist li{display:grid;grid-template-columns:22px 1fr;gap:10px}
+.checklist li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);margin-top:7px}
+
+/* apoio, equipe */
+.help-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(22px,3vh,34px)}
+@media (max-width:900px){.help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.help-grid .card b{display:block;font-family:var(--display);font-size:48px;color:var(--amber);line-height:1}
+.help-grid .card span{font-size:15px}
+.bio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(20px,3vh,32px)}
+@media (max-width:1000px){.bio{grid-template-columns:1fr}}
+.bio .card{display:grid;gap:8px;align-content:start}
+.bio h3{font-size:21px}
+.bio p{font-size:15.5px}
+.credits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(24px,4vh,40px)}
+@media (max-width:1000px){.credits{grid-template-columns:1fr}}
+.credits ul{margin:8px 0 0;padding-left:18px;font-size:15px;display:grid;gap:6px}
+footer{padding:28px 0 90px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+/* @@CSS:caminho-do-dado@@ */
+
+/* ================= Estilo do protótipo do grupo =================
+   Fraunces nos títulos, Inter no texto, fundo creme, réguas finas, poucos enfeites. */
+h1,h2{font-weight:500;letter-spacing:-.01em}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.08}
+h3{font-family:var(--display);font-weight:600}
+.tag{display:none}
+.lead{font-size:clamp(17px,1.25vw,21px);color:var(--muted)}
+body.is-dark .lead{color:var(--muted)}
+.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 8px}
+.map-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 16px}
+.taped{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+body.is-dark .taped{background:#fffdf7;color:#3d2311;border-color:#fffdf7}
+body.is-dark .taped .muted{color:#695342}
+.btn{border-radius:8px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);box-shadow:none;font-weight:600}
+.btn:hover{background:var(--fg);color:var(--paper)}
+.btn.solid,.btn.solid:hover{background:var(--fg);border-color:var(--fg);color:var(--paper)}
+body.is-dark .btn.solid{background:var(--sun);border-color:var(--sun);color:#3d2311}
+.seg{border-radius:8px;border:1px solid var(--line)}
+.seg button{border-radius:6px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--paper)}
+.rank button,.pr-list button,.matrix button,.evbtns button,.alert,.split .box{border-radius:8px}
+.navtabs a{color:var(--fg);font-weight:500;border-radius:0;padding:8px 10px}
+.navtabs a[aria-current="page"],body.is-dark .navtabs a[aria-current="page"]{background:none;color:var(--fg);box-shadow:inset 0 -2px 0 var(--fg)}
+.brand{font-family:var(--display);font-weight:500;font-size:22px;gap:10px}
+.brand em{font-style:normal;color:inherit;font-weight:500}
+.brand svg{width:28px;height:34px}
+.helpchip,body.is-dark .helpchip{border:1px solid var(--line);color:var(--fg);border-radius:8px;font-weight:600}
+.fullbtn{border-radius:8px}
+.chip{border:0;padding:0;border-radius:0;font-weight:400;font-size:14.5px}
+.meta .chip:not(:last-child)::after{content:"  ·";white-space:pre;color:var(--muted)}
+.hero{background:none}
+.title{font-weight:600;font-size:clamp(60px,9vw,150px);line-height:.95;color:var(--fg)}
+.title em{font-style:normal;color:inherit;text-shadow:none}
+.warn{border-radius:8px;border:1px solid var(--line);border-left:3px solid var(--sun);background:var(--card);padding:10px 14px}
+.warn b{color:var(--fg)}
+.bigclock,.bigv,.guess .val,.big,.help-grid .card b{font-family:var(--display);font-weight:600;color:var(--fg)}
+.player{border-radius:12px;box-shadow:none;border:1px solid var(--line)}
+.howto .ic{border-radius:50%;background:#f4dfa8;border:0;color:var(--fg);font-family:var(--body);font-weight:600}
+.letter{max-width:64ch;font-size:clamp(17px,1.25vw,20px);line-height:1.65}
+.letter p+p{margin-top:14px}
+.sign{display:block;margin-top:14px;font-size:15px;color:var(--muted)}
+.hand{font-family:var(--body);font-style:italic;font-weight:500;fill:var(--muted);font-size:13.5px}
+body.is-dark .hand{fill:var(--muted)}
+.hand-arrow{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-linecap:round}
+body.is-dark .hand-arrow{stroke:var(--muted)}
+.big-quiet{font-style:normal;font-family:var(--display);font-weight:500;font-size:clamp(22px,2vw,30px);max-width:40ch}
+.bordado{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+@media (max-width:800px){.bordado{grid-template-columns:1fr}}
+.bordado img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+.bordado[hidden]{display:none}
+.vnote,.alert{background:#f6e9cc}
+.ev-dot.on{fill:var(--fg)}
+.c-negra{fill:#2F4A66} .sw.c-negra{background:#2F4A66}
+/* 7 princípios em acordeão */
+.pr-wrap{max-width:900px;margin:0 auto}
+.pr-acc{margin-top:clamp(26px,4vh,44px);border-top:1px solid var(--line)}
+.pr-item{border-bottom:1px solid var(--line)}
+.pr-head{width:100%;display:grid;grid-template-columns:34px 56px minmax(0,1fr) auto 24px;align-items:center;gap:14px;padding:22px 4px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;text-align:left}
+.pr-head:hover .pr-title{color:var(--leaf)}
+.pr-num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.pr-ico{width:46px;height:54px;display:block}
+.pr-title{font-family:var(--display);font-weight:500;font-size:clamp(21px,1.9vw,28px);line-height:1.2;transition:color .15s}
+.pr-focus{font-size:12.5px;font-weight:600;color:var(--leaf);border:1px solid var(--leaf);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pr-focus:empty{display:none}
+.pr-chev{width:20px;height:20px;transition:transform .2s;color:var(--fg)}
+.pr-head[aria-expanded="true"] .pr-chev{transform:rotate(180deg)}
+.pr-head[aria-expanded="true"] .pr-title{color:var(--fg)}
+.pr-body{padding:0 4px 34px 108px;display:grid;gap:18px}
+.pr-body[hidden]{display:none}
+.pr-body .def{font-size:clamp(17px,1.25vw,20px);max-width:62ch}
+@media (max-width:640px){.pr-head{grid-template-columns:26px 40px minmax(0,1fr) 20px;gap:10px}.pr-focus{display:none}.pr-ico{width:36px;height:44px}.pr-body{padding-left:4px}}
+
+/* foto do bordado */
+.bordado{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+@media (max-width:800px){.bordado{grid-template-columns:1fr}}
+.bordado img{width:100%;height:auto;display:block;background:#fffdf7;padding:10px 10px 34px;box-shadow:0 14px 26px -16px rgba(60,40,10,.5);transform:rotate(-1.2deg)}
+.bordado[hidden]{display:none}
+
+/* @@CSS:girassol-dss@@ */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="none"></rect>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a8998a" stroke-width="2"></line>
+    </pattern>
+    <g id="sf">
+      <g class="petals"></g>
+    </g>
+  </defs>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div id="corner" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" data-tab="inicio" id="brand">Trazer <em>à luz</em></a>
+    <nav class="navtabs" aria-label="Seções do site" id="navtabs">
+      <a href="#inicio" data-tab="inicio">Início</a>
+      <a href="#historia" data-tab="historia">A história</a>
+      <a href="#caminho" data-tab="caminho">O caminho do dado</a>
+      <a href="#dss" data-tab="dss">Determinantes</a>
+      <a href="#comparacoes" data-tab="comparacoes">Comparações</a>
+      <a href="#principios" data-tab="principios">7 princípios</a>
+      <a href="#apoio" data-tab="apoio">Apoio</a>
+      <a href="#equipe" data-tab="equipe">Equipe</a>
+    </nav>
+    <a class="helpchip" href="#apoio" data-tab="apoio">CVV 188</a>
+    <button type="button" class="fullbtn" id="btn-full">Tela cheia</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ INÍCIO ============ -->
+<div class="page" id="p-inicio" data-tone-page="0">
+  <section class="hero chap" data-tone="0">
+    <div id="hero-field" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="warn" role="note"><span aria-hidden="true">◐</span><p>Este trabalho trata de <b>tentativas de suicídio</b> e violência autoprovocada. Se você precisar conversar, o <b>CVV</b> atende 24 horas pelo <b>188</b>, ligação gratuita, ou em <a href="https://cvv.org.br">cvv.org.br</a>.</p></div>
+      <h1 class="title">Trazer<br><em>à luz.</em></h1>
+      <p class="subtitle">As tentativas de suicídio de mulheres notificadas em Campinas entre 2017 e 2026, contadas em girassóis.</p>
+      <div class="meta"><span class="chip" id="meta-periodo"></span><span class="chip">Fonte: SISNOV/Sinan · Prefeitura de Campinas</span><span class="chip" id="meta-disc"></span></div>
+      <div class="next" style="justify-content:flex-start"><a class="btn solid" href="#historia" data-tab="historia" style="text-decoration:none">Começar a história →</a></div>
+    </div>
+  </section>
+  <section class="chap short" data-tone="0">
+    <div class="wrap">
+      <span class="tag">uma nota antes de começar</span>
+      <div class="letter"><p>Este site é o trabalho final do nosso grupo na disciplina MO810. Pedimos os dados à Prefeitura de Campinas e não tivemos resposta, então trabalhamos com o painel público de violências e com o boletim do SISNOV.</p><p>Usamos girassóis porque eles crescem em direção à luz, e o projeto trata de dar visibilidade a notificações que costumam aparecer apenas como totais em tabelas. Cada registro corresponde a uma mulher que foi atendida em um serviço de saúde.</p><span class="sign" id="assinatura"></span></div>
+      <div class="doors" id="doors"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ A HISTÓRIA ============ -->
+<div class="page" id="p-historia" hidden>
+  <section class="chap" data-tone="0" id="h-jardim">
+    <div class="wrap">
+      <span class="tag">a nossa obra</span>
+      <h2>Um girassol a cada 10 notificações</h2>
+      <p class="lead">No vídeo, cada canteiro é um ano e cada girassol representa 10 notificações. Cada ano passa como um dia, acompanhado de uma composição sonora feita a partir dos dados.</p>
+      <div class="cinema">
+        <div><div class="player" id="player"></div><div class="player-meta"><span id="video-title"></span><span id="video-link"></span></div></div>
+        <div class="card howto taped" style="--rot:.8deg"><h3>Como ver e ouvir esta obra</h3><ol id="howto"></ol></div>
+      </div>
+      <div class="human">
+        <div class="human-top">
+          <div><p class="muted" style="font-size:15px;margin-bottom:6px">Em escala humana, em <span id="hum-ano"></span>:</p><div class="bigclock" id="hum-clock"></div></div>
+          <p class="lead" id="hum-text"></p>
+        </div>
+        <figure class="card">
+          <p class="fig-title">O jardim inteiro, canteiro por canteiro</p>
+          <div id="garden" role="img" aria-label="Jardim: um canteiro por ano, um girassol a cada 10 notificações"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><figcaption style="margin:0">✿ = 10 notificações · broto = menos de 10 · 2026 até outubro. Passe o mouse sobre um canteiro.</figcaption><button type="button" class="btn" id="btn-plant">Plantar o jardim de novo</button></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chap" data-tone="0" id="h-mapa">
+    <div class="wrap">
+      <span class="tag">o território</span>
+      <h2>Onde elas moravam</h2>
+      <p class="lead">Os seis distritos de saúde de Campinas, coloridos em tons de amarelo, em referência ao Setembro Amarelo. Clique em um distrito, no mapa ou na lista.</p>
+      <div class="controls">
+        <div class="ctl"><span class="ctl-label" id="lbl-metric">Indicador</span><div class="seg" role="group" aria-labelledby="lbl-metric"><button type="button" data-metric="inc" aria-pressed="true">Incidência</button><button type="button" data-metric="casos" aria-pressed="false">Notificações</button></div></div>
+        <div class="ctl"><span class="ctl-label" id="lbl-idade">Idade</span><div class="seg" role="group" aria-labelledby="lbl-idade"><button type="button" data-idade="todas" aria-pressed="true">Todas as idades</button><button type="button" data-idade="20" aria-pressed="false">20 anos ou mais</button></div></div>
+      </div>
+      <div class="map-grid">
+        <div class="card map-card">
+          <div id="map-wrap"><div class="tip" id="map-tip" role="status" aria-live="polite"></div></div>
+          <div class="legend"><span class="legend-title" id="legend-title"></span><div class="grad-wrap"><div class="grad" id="grad"></div></div><div class="grad-labels"><span id="leg-lo"></span><span id="leg-hi"></span></div></div>
+          <p class="map-note">Incidência acumulada no período, calculada pelo painel da SMS sobre a população total de cada distrito (todas as idades, ambos os sexos). Compara distritos de tamanhos diferentes, mas não é uma taxa por 100 mil mulheres.</p>
+        </div>
+        <div class="panel">
+          <div class="card detail" id="detail" aria-live="polite"></div>
+          <div class="card"><p class="rank-title" id="rank-title"></p><ul class="rank" id="rank"></ul></div>
+          <details class="alert">
+            <summary><span class="sign" aria-hidden="true">!</span>Por que o Suleste precisa de contexto? <span class="plus" aria-hidden="true">＋</span></summary>
+            <div class="body">
+              <span class="chip p" style="border-color:var(--wine);color:var(--wine)">Princípio 6 · Considerar o contexto</span>
+              <p>O distrito Suleste foi criado em 2024, com bairros que antes eram dos distritos <b>Sul</b> e <b>Leste</b>. Quando o território muda, os números mudam junto, mesmo que nada tenha mudado na vida das pessoas.</p>
+              <div class="split" aria-hidden="true"><div class="box"><b>Até 2023</b>5 distritos<br>Sul e Leste maiores</div><div class="arrow">→</div><div class="box"><b>Desde 2024</b>6 distritos<br>Suleste criado</div></div>
+              <p>Uma queda no Sul ou no Leste depois de 2024 não é, por si só, queda da violência. O boletim da SMS faz esse alerta e registra 448 notificações no Suleste em 2024, somando todos os tipos de violência.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+      <figure class="bordado" id="bordado" hidden><img id="bordado-img" alt=""><figcaption class="letter" id="bordado-cap"></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="chap" data-tone="0" id="h-tempo">
+    <div class="wrap">
+      <span class="tag">ao longo do tempo</span>
+      <h2>Quatro vezes mais registros desde 2020</h2>
+      <p class="lead">O aumento pode refletir mais casos ou mais notificação, e os dados não permitem separar as duas coisas. Os marcadores numerados indicam mudanças na rede em cada período.</p>
+      <div class="card" style="margin-top:24px">
+        <div class="chart" id="chart-mes" role="img" aria-label="Linha com as notificações mensais"></div>
+        <div class="evbtns" id="evbtns"></div>
+        <p class="evtext" id="evtext" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chap" data-tone="0.25" id="h-quem">
+    <div class="wrap">
+      <span class="tag">quem aparece</span>
+      <h2>Quem aparece nos registros</h2>
+      <div class="grid2" style="margin-top:24px">
+        <figure class="card"><p class="fig-title">Faixa etária</p><div class="chart" id="chart-idade" role="img" aria-label="Barras por faixa etária"></div><figcaption>As barras claras ficam fora de um recorte só de adultas (20 anos ou mais). A faixa de 0 a 9 anos foi agrupada para evitar células pequenas.</figcaption></figure>
+        <figure class="card"><p class="fig-title">Raça/cor por ano</p><div class="chart-legend" id="raca-legend"></div><div class="chart" id="chart-raca" role="img" aria-label="Composição de raça/cor por ano"></div><figcaption id="raca-cap"></figcaption></figure>
+      </div>
+      <div class="next"><button type="button" class="btn" data-jump="comparacoes">Comparar com a população e o Censo →</button></div>
+    </div>
+  </section>
+
+  <section class="chap" data-tone="1" id="h-sombra">
+    <div class="wrap">
+      <span class="tag">o que fica no escuro</span>
+      <h2>O que os dados não mostram</h2>
+      <p class="lead">Os gráficos anteriores mostram apenas o que foi registrado. Ficam de fora as mulheres que não chegaram a um serviço, quem não se encaixa nas categorias da ficha e os campos deixados em branco.</p>
+      <div class="void-grid">
+        <div class="card"><p class="fig-title" id="void-title"></p><div class="gaps" id="gaps"></div><p class="cap">Hachurado = "ignorado". Em dados de violência, campo vazio também é informação.</p></div>
+        <div class="void-cards" id="void-cards"></div>
+      </div>
+      <p class="big-quiet">Nenhum gráfico deste site inclui as tentativas que não chegaram a um serviço de saúde.</p>
+      <div class="next" style="justify-content:flex-start"><a class="btn" href="#caminho" data-tab="caminho" style="text-decoration:none;color:inherit">O caminho de uma notificação →</a><a class="btn" href="#dss" data-tab="dss" style="text-decoration:none;color:inherit">O que a ficha não registra sobre a vida dessas mulheres →</a></div>
+    </div>
+  </section>
+
+  <section class="chap dawn" data-tone="0" id="h-luz">
+    <div class="wrap">
+      <span class="tag">e agora?</span>
+      <h2>Recomendações</h2>
+      <p class="lead">Algumas perguntas já podem ser respondidas com os dados disponíveis. Outras dependem de mudanças na coleta e na publicação.</p>
+      <div class="grid2" style="margin-top:24px">
+        <div class="card"><h3 style="margin-bottom:12px">Para a rede e para o painel</h3><ul class="todo-list" id="todo-list"></ul></div>
+        <div class="card"><h3 style="margin-bottom:12px">Para continuar</h3><p style="font-size:16px">Veja o caminho que cada notificação percorre, as comparações que fizemos com os dados disponíveis e os canais de apoio.</p>
+          <div class="next" style="justify-content:flex-start"><a class="btn" href="#caminho" data-tab="caminho" style="text-decoration:none">O caminho do dado →</a><a class="btn" href="#comparacoes" data-tab="comparacoes" style="text-decoration:none">Comparações →</a><a class="btn solid" href="#apoio" data-tab="apoio" style="text-decoration:none">Apoio e saúde →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ============ O CAMINHO DO DADO (seção do grupo) ============ -->
+<div class="page" id="p-caminho" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="cd">
+<!-- @@HTML:caminho-do-dado@@ -->
+    </div>
+    <div class="wrap"><div class="next"><button type="button" class="btn solid" data-jump="dss">O girassol dos determinantes →</button></div></div>
+  </section>
+</div>
+
+
+<!-- ============ O GIRASSOL DOS DETERMINANTES (seção do grupo) ============ -->
+<div class="page" id="p-dss" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="dss">
+<!-- @@HTML:girassol-dss@@ -->
+    </div>
+    <div class="wrap"><div class="next"><button type="button" class="btn solid" data-jump="principios">Os 7 princípios →</button></div></div>
+  </section>
+</div>
+
+<!-- ============ COMPARAÇÕES ============ -->
+<div class="page" id="p-comparacoes" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="wrap">
+      <div class="cmp-intro">
+        <div><span class="tag">lado a lado</span><h2>Colocando lado a lado</h2><p class="lead">Comparamos as notificações com a população dos distritos, o Censo, recortes de idade, o calendário, os homens e o Brasil. Cada comparação traz a sua ressalva.</p></div>
+        <p class="muted" style="font-size:15px">Todas as comparações usam dados públicos já citados. As que dependem de uma nova extração estão no fim da página.</p>
+      </div>
+      <div class="cmp-grid" id="cmp-grid"></div>
+      <div class="card" style="margin-top:28px"><h3 style="margin-bottom:12px">Comparações que pedem nova extração</h3><ul class="todo-cmp" id="todo-cmp"></ul></div>
+      <div class="next"><button type="button" class="btn solid" data-jump="historia#h-sombra">Voltar à história: o que os dados não mostram →</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRINCÍPIOS ============ -->
+<div class="page" id="p-principios" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="wrap">
+      <div class="pr-wrap">
+        <span class="tag">os 7 princípios</span>
+        <h2>Quem, como, para quem e por quê</h2>
+        <p class="lead">Os sete princípios do Feminismo de Dados aplicados ao SISNOV.</p>
+        <div class="pr-acc" id="pr-acc"></div>
+        <div class="next"><button type="button" class="btn solid" data-jump="historia#h-luz">Recomendações →</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ APOIO ============ -->
+<div class="page" id="p-apoio" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="wrap">
+      <span class="tag">se precisar</span>
+      <h2>Apoio e saúde</h2>
+      <p class="lead">Se você ou alguém próximo estiver em sofrimento, estes serviços podem ajudar.</p>
+      <div class="help-grid" id="help-grid"></div>
+      <div class="grid2" style="margin-top:28px">
+        <div class="card"><h3 style="margin-bottom:10px">Em Campinas</h3><p style="font-size:16px">Os Centros de Saúde e os CAPS (Centros de Atenção Psicossocial) fazem parte da rede de cuidado em saúde mental do SUS. Em emergência, procure uma UPA ou o pronto-socorro mais próximo, ou ligue 192.</p></div>
+        <div class="card"><h3 style="margin-bottom:10px">Como este site trata o tema</h3><p style="font-size:16px">Seguimos as recomendações da OMS para comunicação sobre suicídio: não mostramos o meio utilizado, evitamos linguagem sensacionalista e mantemos os canais de ajuda sempre visíveis.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ EQUIPE E FONTES ============ -->
+<div class="page" id="p-equipe" hidden>
+  <section class="chap short" data-tone="0">
+    <div class="wrap">
+      <span class="tag">quem fez e de onde veio</span>
+      <h2>De onde vêm estes números</h2>
+      <div class="bio" id="bio"></div>
+      <div class="credits">
+        <div class="card"><h3>Equipe</h3><ul id="equipe-list"></ul></div>
+        <div class="card"><h3>Disciplina</h3><ul id="disciplina"></ul></div>
+        <div class="card"><h3>Referências</h3><ul id="refs"></ul></div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<!-- @@D3@@ -->
+<script>
+/* =====================================================================
+   DATA_CONFIG — edite aqui. Tudo o que a página mostra vem deste bloco.
+   ===================================================================== */
+const DATA_CONFIG = {
+
+  /* ---------- VÍDEO DOS GIRASSÓIS ----------
+     modo: 'auto'    -> tenta o .mp4 local e, se ele não estiver na pasta, usa o YouTube (recomendado).
+           'youtube' -> preencha youtubeId (o código depois de "v=" no link do YouTube).
+                        Ex.: https://www.youtube.com/watch?v=AbCdEf12345 -> youtubeId: 'AbCdEf12345'
+                        Pode deixar o vídeo como "Não listado" no YouTube.
+           'arquivo' -> coloque o .mp4 na MESMA pasta deste index.html e informe o nome em arquivo.
+                        É a opção mais segura no projetor: funciona sem internet.
+           'nenhum'  -> mostra um espaço reservado com instruções.
+     Atenção: no visualizador do claude.ai o YouTube embutido não carrega (iframes externos são
+     bloqueados). No GitHub Pages, Vercel ou abrindo o arquivo local, funciona. */
+  video: {modo:'auto', youtubeId:'OEnffoy4wes', arquivo:'midia/girassois_sonificacao.mp4', legenda:'', poster:'', titulo:'Trazer à Luz · o jardim de 2017 a 2026', duracao:'1 min 51 s'},
+  /* modo 'auto': usa o .mp4 da mesma pasta, se existir; senão, cai para o YouTube. */
+
+  /* ---------- COMO VER E OUVIR A OBRA ([EDITAR] = depende de como o grupo fez a sonificação) ---------- */
+  comoOuvir: [
+    {ic:'≡', txt:'Cada canteiro é um ano, de 2017 a 2026.'},
+    {ic:'✿', txt:'Cada girassol vale 10 notificações. Um broto marca o resto, quando sobram menos de 10.'},
+    {ic:'☀', txt:'1 dia = 1 ano: o sol atravessa o céu de janeiro a dezembro e o canteiro vai florescendo. À noite, o ano fecha com o seu total.'},
+    {ic:'♪', txt:'O som acompanha o jardim: fica mais forte e mais denso nos anos com mais notificações, e silencia na noite entre um ano e outro.'},
+    {ic:'Σ', txt:'O contador no alto soma as notificações desde 2017, até 4.855. O canteiro de 2026 vai só até outubro.'}
+  ],
+
+  /* ---------- PERÍODO E FILTROS DA PLANILHA ---------- */
+  periodo: {texto:'Janeiro de 2017 a outubro de 2026', curto:'2017 – out/2026'},
+  totalNotificacoes: 4855,
+  totalComDistrito: 4839,
+  atualizacaoPainel: '16/11/2026',
+  extracao: '17/11/2026',
+
+  /* ---------- DISTRITOS (casos/inc: todas as idades; casos20/inc20: 20 anos ou mais) ---------- */
+  distritos: __DISTRITOS__,   // vem de mapa-campinas/dados/notificacoes_por_distrito.csv
+  paletaMapa: ['#FFF3B0','#FFE066','#FFC93C','#F5A800','#D98200','#9C5A00'],
+  /* Foto do mapa bordado: coloque a imagem na mesma pasta e escreva o nome do arquivo, ex.: 'mapa-bordado.jpg'.
+     Vazio = a seção não aparece. */
+  fotoBordado: '',
+  legendaBordado: 'O mesmo mapa, impresso em A3 e bordado pelo grupo.',
+
+  /* ---------- SÉRIE MENSAL [ano, mês, notificações] (out/2026 incompleto) ---------- */
+  mensal: __MENSAL__,
+
+  /* ---------- PERFIL ---------- */
+  faixaEtaria: [['0–9',16],['10–14',290],['15–19',969],['20–29',1391],['30–39',917],['40–49',766],['50–59',341],['60–69',125],['70–79',29],['80+',10]],
+  racaPorAno: __RACA__,      // [ano, Branca, Negra, Amarela, Indígena, Ignorado]
+  ignorado: [['Orientação sexual',1908],['Identidade de gênero',1868],['Violência de repetição',1837],['Motivação',1667],['Encaminhamento',1347],['Situação conjugal',1307],['Escolaridade',1133],['Raça/cor',176],['Local de ocorrência',156]],
+  identidade: {mulherTrans:66, homemTrans:13},
+  unidadeNotificadora: [['Hospitais',4354],['Centros de saúde',310],['Assistência social',131],['Educação',45],['Outros',15]],
+
+  /* ---------- MARCOS DA LINHA DO TEMPO ---------- */
+  marcos: [
+    {data:[2020,3], titulo:'Pandemia e Lei 13.931/2019', texto:'Em março de 2020 começa o isolamento da covid-19, e as notificações caem com o acesso restrito aos serviços. No mesmo mês entra em vigor a Lei 13.931/2019, que obriga serviços de saúde a comunicar à polícia, em até 24 horas, casos com indícios de violência contra a mulher.'},
+    {data:[2023,1], titulo:'Capacitação da rede', texto:'O DEVISA capacitou 288 profissionais em 2023 e 255 em 2024 para identificar e notificar violências. Parte do crescimento das notificações vem de a rede notificar mais.'},
+    {data:[2024,1], titulo:'Distrito Suleste', texto:'Criação do distrito Suleste com bairros do Sul e do Leste. Comparações por distrito antes e depois de 2024 exigem cuidado.'},
+    {data:[2024,6], titulo:'Escolas notificando', texto:'No conjunto das violências, a Secretaria de Educação passou de 5 notificações em 2019 para 85 em 2024 (17 vezes mais): a escola começou a enxergar e registrar.'}
+  ],
+
+  /* ---------- BOLETIM SISNOV Nº 18 (todas as violências, residentes, 2019–2024) ---------- */
+  boletim: {
+    total20192024:15452, tentativas:3791, tentativas2019:291, tentativas2024:1121, tentMulheres:2677, tentHomens:1114,
+    idadeCampinas:{'10–19':25.1,'20–59':71.1}, idadeBrasil:{'10–19':26.1,'20–59':70.1},   // Brasil: Boletim Epidemiológico nº 33 do MS (2010–2019), citado no boletim
+    marioGattiPct:42.8
+  },
+
+  /* ---------- POPULAÇÃO ---------- */
+  censo2022: {negraPct:39.3, brancaPct:59.5, fonte:'IBGE, Censo 2022 (pardos 30,1% + pretos 9,2%)'},
+  negraAPS: {Noroeste:42.8, Sudoeste:38.3, Sul:37.4, Leste:21.0},   // % da população cadastrada na APS que se declara negra, por distrito (Boletim nº 1 SPN/DEVISA, 2024)
+
+  /* ---------- EQUIPE E DISCIPLINA ---------- */
+  equipe: ['Cristina Oliveira Romanin','Letízia Manuella Serqueira Eugênio','Rogério Matheus Gomes Moura'],
+  disciplina: ['MO810 · Feminismo de Dados','Profa. Sandra Avila','Instituto de Computação, UNICAMP','Segundo semestre de 2026'],
+
+  /* ---------- CANAIS DE AJUDA ---------- */
+  ajuda: [['188','CVV · apoio emocional, 24 h, ligação gratuita · cvv.org.br'],['192','SAMU · emergência'],['180','Central de Atendimento à Mulher'],['100','Disque Direitos Humanos']]
+};
+</script>
+<script>
+/* Geometria dos distritos (km, projeção plana). Limite externo: IBGE; divisas: digitalizadas do mapa da SMS. */
+const GEO = __GEO__;
+</script>
+<script>
+(function(){
+const C = DATA_CONFIG;
+const NF = new Intl.NumberFormat('pt-BR');
+const NF1 = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const P1 = v => NF1.format(v*100) + '%';
+const small = v => (v > 0 && v < 5) ? '<5' : NF.format(v);
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const PAPER = '#fff8e8', NIGHT = '#24170c';
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function txtWithTodo(node, s){ s.split(/(\[EDITAR[^\]]*\])/).forEach(p => { if(!p) return; if(p.startsWith('[EDITAR')) node.append(el('span','todo',p)); else node.append(document.createTextNode(p)); }); }
+const tipOn = (tip, host, ev, title, body) => {
+  const r = host.getBoundingClientRect(); tip.replaceChildren(el('strong',null,title), document.createTextNode(body)); tip.classList.add('on');
+  let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+  if(x + tip.offsetWidth > r.width) x = ev.clientX - r.left - tip.offsetWidth - 12;
+  if(y + tip.offsetHeight > r.height) y = ev.clientY - r.top - tip.offsetHeight - 12;
+  tip.style.left = Math.max(0,x) + 'px'; tip.style.top = Math.max(0,y) + 'px';
+};
+
+/* ---------- girassol ---------- */
+function sunflower(g, cx, baseY, topY, r, o){
+  o = Object.assign({partial:false, petals:18, petal:'#e9b10d', center:'#623c1f', stem:'#50722a', spin:false, spinCls:'spin'}, o||{});
+  const s = g.append('g'), stemH = baseY - topY;
+  if(stemH > 0){
+    s.append('path').attr('d',`M${cx},${baseY} C${cx-6},${baseY-stemH*0.4} ${cx+6},${baseY-stemH*0.7} ${cx},${topY+r*0.6}`).attr('fill','none').attr('stroke',o.stem).attr('stroke-width',Math.max(2,r*0.16)).attr('stroke-dasharray',o.partial?'5 5':null).attr('stroke-linecap','round');
+    if(stemH > r*3){ const ly = baseY - stemH*0.45, lw = r*0.9; s.append('path').attr('d',`M${cx},${ly} q${lw*0.6},${-lw*0.55} ${lw*1.25},${-lw*0.2} q${-lw*0.55},${lw*0.5} ${-lw*1.25},${lw*0.2}`).attr('fill',o.stem).attr('opacity',o.partial?.5:.95); }
+  }
+  const head = s.append('g').attr('transform',`translate(${cx},${topY})`).attr('opacity',o.partial?.55:1);
+  const rot = head.append('g').attr('class', o.spin ? o.spinCls : null);
+  for(let i=0;i<o.petals;i++){ rot.append('ellipse').attr('cx',0).attr('cy',-r*0.78).attr('rx',r*0.24).attr('ry',r*0.52).attr('transform',`rotate(${i*360/o.petals})`).attr('fill',o.petal).attr('fill-opacity',o.partial?.35:1).attr('stroke',o.partial?o.petal:'none').attr('stroke-dasharray',o.partial?'2 2':null); }
+  rot.append('circle').attr('r',r*0.5).attr('fill',o.center);
+  rot.append('circle').attr('r',r*0.5).attr('fill','none').attr('stroke','#623c1f').attr('stroke-dasharray','1.5 2.5');
+  rot.append('circle').attr('r',r*0.18).attr('cx',r*0.12).attr('cy',-r*0.1).attr('fill','#623c1f');
+  return s;
+}
+(function(){ const b = document.getElementById('brand'); const s = d3.create('svg').attr('viewBox','-16 -16 32 40').attr('aria-hidden','true'); s.append('line').attr('x1',0).attr('x2',0).attr('y1',6).attr('y2',24).attr('stroke','#50722a').attr('stroke-width',2.4); s.append('path').attr('d','M0,16 q-7,-5 -11,-1 q5,4 11,1').attr('fill','#50722a'); sunflower(s.append('g'),0,0,0,11,{petals:14}); b.prepend(s.node()); })();
+// girassol do canto
+(function(){
+  const svg = d3.select('#corner').append('svg').attr('viewBox','-50 -50 100 100');
+  const g = svg.append('g').attr('id','corner-rot');
+  sunflower(g, 0, 0, 0, 40, {spin:true, spinCls:'spin slow'});
+})();
+const anual = d3.rollups(C.mensal, v => d3.sum(v, d => d[2]), d => d[0]).map(([y,n]) => ({y,n}));
+const ultimoAno = anual[anual.length-1].y;
+
+/* ---------- abas (páginas) ---------- */
+const TABS = ['inicio','historia','caminho','dss','comparacoes','principios','apoio','equipe'];
+let curTab = 'inicio';
+function showTab(id, push){
+  if(!TABS.includes(id)) id = 'inicio';
+  curTab = id;
+  TABS.forEach(t => { document.getElementById('p-' + t).hidden = t !== id; });
+  document.querySelectorAll('#navtabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === id ? 'page' : 'false'));
+  if(push !== false && location.hash !== '#' + id){ try{ history.replaceState(null,'','#' + id); }catch(e){ location.hash = id; } }
+  window.scrollTo({top:0, behavior:'instant'});
+  requestAnimationFrame(() => { drawVisible(); onScroll(); });
+}
+document.querySelectorAll('[data-tab]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showTab(a.dataset.tab); }));
+document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+  const [tab, chap] = b.dataset.jump.split('#'); showTab(tab);
+  if(chap) setTimeout(() => { const c = document.getElementById(chap); if(c) window.scrollTo({top: c.getBoundingClientRect().top + window.scrollY - 62, behavior:'instant'}); onScroll(); }, 80);
+}));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(TABS.includes(h) && h !== curTab) showTab(h, false); });
+
+/* ---------- tom do fundo: degradê claro → escuro → claro conforme o scroll ---------- */
+const mixBg = d3.interpolateRgb(PAPER, NIGHT);
+function chapsOf(){ return Array.from(document.querySelectorAll('#p-' + curTab + ' .chap')); }
+function toneAt(){
+  const cs = chapsOf(); if(!cs.length) return 0;
+  const mid = window.innerHeight * 0.5;
+  const pts = cs.map(c => { const r = c.getBoundingClientRect(); return {y: r.top + r.height/2, t: +(c.dataset.tone || 0)}; });
+  if(mid <= pts[0].y) return pts[0].t;
+  for(let i=0;i<pts.length-1;i++){
+    if(mid >= pts[i].y && mid <= pts[i+1].y){ const k = (mid - pts[i].y) / (pts[i+1].y - pts[i].y); return pts[i].t + (pts[i+1].t - pts[i].t) * d3.easeCubicInOut(k); }
+  }
+  return pts[pts.length-1].t;
+}
+function onScroll(){
+  const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  document.getElementById('progress').style.width = (p*100) + '%';
+  const t = toneAt();
+  document.body.style.backgroundColor = mixBg(t);
+  document.body.classList.toggle('is-dark', t > 0.55);
+  const rot = document.getElementById('corner-rot'); if(rot) rot.setAttribute('transform', `rotate(${h.scrollTop * 0.15})`);
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+
+/* teclado: ←/→ troca de aba; ↑/↓ capítulo anterior/seguinte */
+document.addEventListener('keydown', e => {
+  const t = e.target; if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    if(t && t.getAttribute && (t.getAttribute('role') === 'tab')) return;
+    e.preventDefault(); const i = TABS.indexOf(curTab); showTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length-1)) % TABS.length]); return;
+  }
+  let dir = 0;
+  if(e.key === 'ArrowDown' || e.key === 'PageDown') dir = 1;
+  if(e.key === 'ArrowUp' || e.key === 'PageUp') dir = -1;
+  if(!dir) return;
+  const cs = chapsOf(); if(cs.length < 2) return;
+  e.preventDefault();
+  const mid = window.innerHeight * 0.35; let idx = 0;
+  cs.forEach((c,i) => { if(c.getBoundingClientRect().top <= mid) idx = i; });
+  const n = Math.min(cs.length-1, Math.max(0, idx + dir));
+  if(n === idx && dir > 0){ window.scrollBy({top: window.innerHeight*0.8, behavior:'smooth'}); return; }
+  window.scrollTo({top: cs[n].getBoundingClientRect().top + window.scrollY - 62, behavior:'smooth'});
+});
+document.getElementById('btn-full').addEventListener('click', async () => {
+  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
+  catch(err){ document.getElementById('btn-full').textContent = 'Use F11'; }
+});
+
+/* ---------- assinatura e bordado ---------- */
+document.getElementById('assinatura').textContent = 'Cristina, Letízia e Rogério';
+if(C.fotoBordado){ const im = document.getElementById('bordado-img'); im.src = C.fotoBordado; im.alt = 'Mapa dos distritos de Campinas bordado em tecido'; document.getElementById('bordado-cap').textContent = C.legendaBordado; document.getElementById('bordado').hidden = false; }
+function handNote(svg, x, y, tx, ty, text, anchor){
+  const mx = (x + tx)/2 + (ty - y)*0.08, my = (y + ty)/2 - (tx - x)*0.06;
+  svg.append('path').attr('class','hand-arrow').attr('d',`M${tx},${ty} Q${mx},${my} ${x},${y}`);
+  const a = Math.atan2(y - my, x - mx), L = 9;
+  svg.append('path').attr('class','hand-arrow').attr('d',`M${x - L*Math.cos(a - .45)},${y - L*Math.sin(a - .45)} L${x},${y} L${x - L*Math.cos(a + .45)},${y - L*Math.sin(a + .45)}`);
+  svg.append('text').attr('class','hand').attr('x',tx).attr('y',ty + (ty < y ? -4 : 18)).attr('text-anchor',anchor || 'middle').text(text);
+}
+
+/* ---------- início ---------- */
+document.getElementById('meta-periodo').textContent = C.periodo.texto;
+document.getElementById('meta-disc').textContent = C.disciplina[0];
+function drawHero(){
+  const host = document.getElementById('hero-field'); const w = host.clientWidth, h = host.clientHeight; if(!w || !h) return;
+  const svg = d3.select(host).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('preserveAspectRatio','xMaxYMax meet');
+  svg.selectAll('*').remove();
+  const g = svg.append('g');
+  const x = d3.scalePoint().domain(anual.map(d => d.y)).range([w*0.06, w*0.95]).padding(0.3);
+  const tops = [0.42,0.30,0.48,0.26,0.38,0.22,0.34,0.18,0.40,0.28];
+  const r = Math.max(10, Math.min(30, w/32));
+  anual.forEach((d,i) => {
+    const s = sunflower(g, x(d.y), h, h*tops[i % tops.length], r, {partial: d.y === ultimoAno, spin:true, spinCls: 'spin' + (i % 2 ? ' rev' : '') + (i % 3 ? ' slow' : '')});
+    s.style('opacity',0).transition().delay(200 + i*150).duration(900).style('opacity',1);
+  });
+}
+(function(){
+  const DOORS = [
+    ['historia','A história','Do vídeo ao mapa, do que os dados mostram ao que eles deixam de fora.'],
+    ['caminho','O caminho do dado','Um tabuleiro: do atendimento ao painel, onde cada caso pode se perder.'],
+    ['dss','O girassol dos determinantes','As camadas da vida que influenciam a saúde e quais delas a ficha registra.'],
+    ['principios','Os 7 princípios','Como o Feminismo de Dados muda as perguntas que fazemos ao SISNOV.'],
+    ['apoio','Apoio e saúde','Canais de escuta e de cuidado, sempre à mão.']
+  ];
+  const box = document.getElementById('doors'); box.style.gridTemplateColumns = 'repeat(auto-fit,minmax(240px,1fr))';
+  DOORS.forEach(([id,t,s],i) => {
+    const a = el('a','card door'); a.href = '#' + id; a.addEventListener('click', e => { e.preventDefault(); showTab(id); });
+    const ic = d3.select(a).append('svg').attr('class','ico').attr('viewBox','-30 -30 60 60').attr('aria-hidden','true');
+    sunflower(ic.append('g'), 0, 0, 0, 24, {petals: 10 + i*4, spin:true, spinCls:'spin slow'});
+    a.append(el('b',null,t), el('span',null,s)); box.append(a);
+  });
+})();
+
+/* ---------- vídeo e jardim ---------- */
+(function(){
+  const v = C.video, box = document.getElementById('player');
+  document.getElementById('video-title').textContent = v.titulo + (v.duracao ? ' · ' + v.duracao : '');
+  function youtube(){
+    box.replaceChildren();
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.youtubeId) + '?rel=0&modestbranding=1';
+    f.title = v.titulo; f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy';
+    box.append(f);
+  }
+  if(v.youtubeId){ const a = el('a',null,'Assistir no YouTube ↗'); a.href = 'https://youtu.be/' + encodeURIComponent(v.youtubeId); a.rel = 'noopener'; document.getElementById('video-link').append(a); }
+  if(v.modo === 'auto' && v.arquivo){
+    const vid = document.createElement('video'); vid.controls = true; vid.preload = 'metadata'; vid.playsInline = true; if(v.poster) vid.poster = v.poster;
+    const src = document.createElement('source'); src.src = v.arquivo; src.type = 'video/mp4';
+    src.addEventListener('error', () => { if(v.youtubeId) youtube(); });
+    vid.append(src); box.append(vid);
+  } else if(v.modo === 'youtube' && v.youtubeId){ youtube(); } else if(v.modo === 'arquivo' && v.arquivo){
+    const vid = document.createElement('video'); vid.controls = true; vid.preload = 'metadata'; vid.playsInline = true; if(v.poster) vid.poster = v.poster;
+    const src = document.createElement('source'); src.src = v.arquivo; src.type = 'video/mp4'; vid.append(src);
+    if(v.legenda){ const tr = document.createElement('track'); Object.assign(tr,{kind:'captions', srclang:'pt', label:'Português', src:v.legenda, default:true}); vid.append(tr); }
+    box.append(vid);
+  } else {
+    const ph = el('div','ph'), inn = el('div','ph-in');
+    const ic = d3.select(inn).append('svg').attr('viewBox','-30 -30 60 60').attr('width',64).attr('height',64).attr('aria-hidden','true');
+    sunflower(ic.append('g'), 0, 0, 0, 24, {spin:true});
+    inn.append(el('div','big','O vídeo dos girassóis entra aqui'));
+    const p = el('p'); p.append(document.createTextNode('No início do código, em '), el('code',null,'DATA_CONFIG.video'), document.createTextNode(', escolha '), el('code',null,"'youtube'"), document.createTextNode(' e cole o código do vídeo, ou '), el('code',null,"'arquivo'"), document.createTextNode(' com o .mp4 na mesma pasta.'));
+    inn.append(p); ph.append(inn); box.append(ph);
+  }
+  const ol = document.getElementById('howto');
+  C.comoOuvir.forEach(it => { const li = el('li'); li.append(el('span','ic',it.ic)); const p = el('p'); txtWithTodo(p, it.txt); li.append(p); ol.append(li); });
+  const full = anual.filter(d => d.y !== ultimoAno), last = full[full.length-1];
+  const horas = 365*24 / last.n, hh = Math.floor(horas), mm = Math.round((horas-hh)*60);
+  document.getElementById('hum-ano').textContent = last.y;
+  document.getElementById('hum-clock').textContent = `1 a cada ${hh}h${String(mm).padStart(2,'0')}`;
+  document.getElementById('hum-text').textContent = `Foram ${NF.format(last.n)} notificações de tentativa de suicídio de mulheres em ${last.y}: em média, uma a cada ${hh} horas e ${mm} minutos, `;
+})();
+const garden = document.getElementById('garden'), gTip = el('div','tip'); garden.append(gTip);
+let plantAnim = false;
+function drawGarden(){
+  const w = garden.clientWidth; if(!w) return;
+  const maxF = d3.max(anual, d => Math.floor(d.n/10)) + 1;
+  const m = {l: w < 520 ? 36 : 64, r: 54, t: 6}, avail = w - m.l - m.r;
+  const sp = Math.max(3.2, Math.min(16, avail / maxF)), r = Math.max(1.6, sp*0.42), rowH = Math.max(22, Math.min(34, sp*2.4));
+  const h = m.t + anual.length*rowH + 6;
+  const svg = d3.select(garden).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h);
+  svg.selectAll('*').remove();
+  anual.forEach((d,i) => {
+    const y0 = m.t + i*rowH, base = y0 + rowH - 4, nf = Math.floor(d.n/10), rest = d.n % 10, partial = d.y === ultimoAno;
+    const g = svg.append('g').attr('tabindex',0).attr('role','img').attr('aria-label', `${d.y}: ${NF.format(d.n)} notificações, ${nf} girassóis${rest ? ' e um broto' : ''}`);
+    g.append('rect').attr('x',m.l-4).attr('y',base).attr('width',avail+8).attr('height',3).attr('rx',1.5).attr('fill','#c4b8a7').attr('opacity',.55);
+    g.append('text').attr('class','g-year').attr('x',m.l-12).attr('y',base-2).attr('text-anchor','end').text(w < 520 ? "'" + String(d.y).slice(2) : d.y + (partial ? '*' : ''));
+    const fl = g.append('g');
+    for(let k=0;k<nf;k++){
+      const cx = m.l + k*sp + sp/2, top = base - rowH*0.62;
+      const one = fl.append('g');
+      one.append('line').attr('x1',cx).attr('x2',cx).attr('y1',base).attr('y2',top).attr('stroke','#50722a').attr('stroke-width',Math.max(1,r*0.35));
+      one.append('circle').attr('cx',cx).attr('cy',top).attr('r',r).attr('fill','#e9b10d');
+      one.append('circle').attr('cx',cx).attr('cy',top).attr('r',r*0.45).attr('fill','#623c1f');
+      if(plantAnim) one.attr('opacity',0).transition().delay(i*420 + k*(380/Math.max(nf,1))).duration(160).attr('opacity',1);
+    }
+    if(rest){
+      const cx = m.l + nf*sp + sp/2, top = base - rowH*0.38;
+      const b = fl.append('g');
+      b.append('line').attr('x1',cx).attr('x2',cx).attr('y1',base).attr('y2',top).attr('stroke','#50722a').attr('stroke-width',Math.max(1,r*0.35));
+      b.append('circle').attr('cx',cx).attr('cy',top).attr('r',Math.max(1.4,r*0.45)).attr('fill','#7fa347');
+      if(plantAnim) b.attr('opacity',0).transition().delay(i*420 + 400).duration(160).attr('opacity',1);
+    }
+    g.append('text').attr('class','g-lbl').attr('x', m.l + (nf + (rest?1:0))*sp + 9).attr('y',base-2).attr('text-anchor','start').attr('font-weight',700).text(NF.format(d.n));
+    g.append('rect').attr('x',0).attr('y',y0).attr('width',w).attr('height',rowH).attr('fill','transparent')
+      .on('pointermove', ev => tipOn(gTip, garden, ev, String(d.y) + (partial ? ' (jan a out)' : ''), `${NF.format(d.n)} notificações = ${nf} girassóis${rest ? ' + 1 broto (' + rest + ')' : ''}`))
+      .on('pointerleave', () => gTip.classList.remove('on'));
+  });
+  const r24 = anual.find(d => d.y === 2020); if(r24 && w > 600){ const i = anual.indexOf(r24), yy = m.t + i*rowH + rowH/2, xx = m.l + (Math.floor(r24.n/10)+1)*sp + 50; svg.append('text').attr('class','hand').attr('x',xx).attr('y',yy+6).text('← o canteiro mais vazio'); }
+  plantAnim = false;
+}
+document.getElementById('btn-plant').addEventListener('click', () => { plantAnim = true; drawGarden(); });
+
+/* ---------- mapa ---------- */
+const D = C.distritos, interp = d3.interpolateRgbBasis(C.paletaMapa);
+const st = {metric:'inc', idade:'todas', sel:null};
+const val = d => st.idade === 'todas' ? (st.metric === 'inc' ? d.inc : d.casos) : (st.metric === 'inc' ? d.inc20 : d.casos20);
+const casosOf = d => st.idade === 'todas' ? d.casos : d.casos20;
+const totalRec = () => d3.sum(D, casosOf);
+function domain(){ const v = D.map(val), lo = d3.min(v), hi = d3.max(v); return [lo - (hi-lo)*0.06, hi]; }
+const tOf = d => { const [a,b] = domain(); return (val(d)-a)/(b-a); };
+const colorOf = d => interp(tOf(d));
+const fmtVal = v => st.metric === 'inc' ? NF1.format(v) : NF.format(v);
+const unit = () => st.metric === 'inc' ? 'por 100 mil hab.' : 'notificações';
+const mapWrap = document.getElementById('map-wrap'), tip = document.getElementById('map-tip');
+const feats = D.map(d => ({type:'Feature', properties:d, geometry:{type:'Polygon', coordinates:[GEO.distritos[d.nome]]}}));
+const mun = {type:'Feature', properties:{}, geometry:{type:'Polygon', coordinates:[GEO.municipio]}};
+function drawMap(){
+  const w = mapWrap.clientWidth; if(!w) return;
+  const h = Math.round(Math.min(w*0.86, 700));
+  const svg = d3.select(mapWrap).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h).attr('role','group').attr('aria-label','Mapa dos seis distritos de saúde de Campinas');
+  const proj = d3.geoIdentity().reflectY(true).fitExtent([[8,8],[w-8,h-40]], mun), path = d3.geoPath(proj);
+  const g = svg.selectAll('g.districts').data([0]).join('g').attr('class','districts');
+  g.selectAll('path').data(feats, f => f.properties.nome).join('path')
+    .attr('d', path).attr('fill', f => colorOf(f.properties))
+    .attr('class', f => 'district' + (st.sel === f.properties.nome ? ' is-sel' : ''))
+    .attr('tabindex',0).attr('role','button').attr('aria-pressed', f => String(st.sel === f.properties.nome))
+    .attr('aria-label', f => `${f.properties.nome}: ${fmtVal(val(f.properties))} ${unit()}`)
+    .on('click', (e,f) => select(f.properties.nome))
+    .on('keydown', (e,f) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); select(f.properties.nome); } })
+    .on('pointermove', (e,f) => { if(e.pointerType !== 'touch') tipOn(tip, mapWrap, e, f.properties.nome, fmtVal(val(f.properties)) + ' ' + unit() + (st.metric === 'inc' ? ' · ' + NF.format(casosOf(f.properties)) + ' notificações' : '')); })
+    .on('pointerleave', () => tip.classList.remove('on'));
+  g.selectAll('path.is-sel').raise();
+  svg.selectAll('path.outline').data([mun]).join('path').attr('class','outline').attr('d', path);
+  const fs = Math.max(10, Math.min(16, w/40));
+  const lg = svg.selectAll('g.labels').data([0]).join('g').attr('class','labels').attr('aria-hidden','true');
+  const L = lg.selectAll('g.lab').data(D, d => d.nome).join(en => { const e = en.append('g').attr('class','lab'); e.append('text').attr('class','lab-name'); e.append('text').attr('class','lab-val'); return e; });
+  const tc = d => tOf(d) > 0.72 ? '#FFFFFF' : '#3d2311';
+  L.select('.lab-name').attr('y',-fs*0.3).style('font-size',fs+'px').attr('fill',tc).text(d => d.nome);
+  L.select('.lab-val').attr('y',fs*0.98).style('font-size',(fs*1.08)+'px').attr('fill',tc).text(d => fmtVal(val(d)));
+  L.each(function(d){
+    const p = proj(GEO.labels[d.nome]); d3.select(this).attr('transform',`translate(${p[0]},${p[1]})`);
+    const bb = this.getBBox(); let dx = 0;
+    if(p[0] + bb.x < 4) dx = 4 - (p[0] + bb.x);
+    if(p[0] + bb.x + bb.width > w - 4) dx = (w - 4) - (p[0] + bb.x + bb.width);
+    d3.select(this).attr('transform',`translate(${p[0]+dx},${p[1]})`);
+  });
+  const px = proj.scale()*10, sx = 14, sy = h - 22;
+  const sb = svg.selectAll('g.scalebar').data([0]).join('g').attr('class','scalebar').attr('aria-hidden','true'); sb.selectAll('*').remove();
+  sb.append('rect').attr('x',sx).attr('y',sy).attr('width',px/2).attr('height',6).attr('fill','#3d2311');
+  sb.append('rect').attr('x',sx+px/2).attr('y',sy).attr('width',px/2).attr('height',6).attr('fill','#fff').attr('stroke','#3d2311');
+  [[0,'0'],[px/2,'5'],[px,'10 km']].forEach(([dx,t]) => sb.append('text').attr('x',sx+dx).attr('y',sy-5).attr('text-anchor', dx === 0 ? 'start' : 'middle').text(t));
+}
+function drawLegend(){
+  const [a,b] = domain();
+  document.getElementById('legend-title').textContent = st.metric === 'inc' ? 'Incidência acumulada por 100 mil habitantes' : 'Número de notificações';
+  const grad = document.getElementById('grad'); grad.style.background = 'linear-gradient(90deg,' + d3.range(0,1.0001,0.1).map(t => interp(t)).join(',') + ')';
+  const wg = grad.parentNode; wg.querySelectorAll('.tick').forEach(n => n.remove());
+  D.forEach(d => { const t = el('span','tick'); t.style.left = ((val(d)-a)/(b-a)*100) + '%'; t.title = d.nome + ': ' + fmtVal(val(d)); wg.append(t); });
+  const v = D.map(val);
+  document.getElementById('leg-lo').textContent = fmtVal(d3.min(v)) + ' · ' + D[d3.minIndex(v)].nome;
+  document.getElementById('leg-hi').textContent = D[d3.maxIndex(v)].nome + ' · ' + fmtVal(d3.max(v));
+}
+function drawPanel(){
+  const tot = totalRec(), det = document.getElementById('detail'); det.replaceChildren();
+  if(!st.sel){
+    det.append(el('h3',null,'Campinas'), el('div','bigv', NF.format(tot)), el('div','unit', st.idade === 'todas' ? `notificações com distrito informado (de ${NF.format(C.totalNotificacoes)} no total)` : 'notificações de mulheres de 20 anos ou mais com distrito informado'));
+    const p = el('p','muted','Clique em um distrito para ver os detalhes.'); p.style.cssText = 'font-size:15px;margin-top:10px'; det.append(p);
+  } else {
+    const d = D.find(x => x.nome === st.sel), rank = D.slice().sort((x,y) => val(y)-val(x)).findIndex(x => x.nome === d.nome) + 1;
+    det.append(el('h3',null,d.nome), el('div','bigv', fmtVal(val(d))), el('div','unit', unit()));
+    const dl = el('dl','dl'), add = (k,v) => dl.append(el('dt',null,k), el('dd',null,v));
+    add('Notificações', NF.format(casosOf(d))); add('Parcela do município', P1(casosOf(d)/tot)); add('Posição', rank + 'º de 6');
+    add('Menores de 20 anos', NF.format(d.casos-d.casos20) + ' (' + P1((d.casos-d.casos20)/d.casos) + ')');
+    if(C.negraAPS[d.nome] != null) add('População negra (APS)', NF1.format(C.negraAPS[d.nome]) + '%');
+    det.append(dl);
+    const b = el('button','linkbtn','Ver Campinas inteira'); b.type = 'button'; b.addEventListener('click', () => select(null)); det.append(b);
+  }
+  document.getElementById('rank-title').textContent = 'Distritos por ' + (st.metric === 'inc' ? 'incidência' : 'notificações');
+  const ul = document.getElementById('rank'); ul.replaceChildren(); const mx = d3.max(D, val);
+  D.slice().sort((x,y) => val(y)-val(x)).forEach(d => {
+    const li = el('li'), b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(st.sel === d.nome)); b.setAttribute('aria-label', `${d.nome}: ${fmtVal(val(d))} ${unit()}`);
+    const tr = el('span','track'), f = el('span','fill'); f.style.width = (val(d)/mx*100) + '%'; f.style.background = colorOf(d); tr.append(f);
+    b.append(el('span','nm',d.nome), tr, el('span','v',fmtVal(val(d)))); b.addEventListener('click', () => select(d.nome)); li.append(b); ul.append(li);
+  });
+}
+function select(n){ st.sel = (n === null || st.sel === n) ? null : n; renderMap(); }
+function renderMap(){ drawMap(); drawLegend(); drawPanel(); }
+document.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => { st.metric = b.dataset.metric; document.querySelectorAll('[data-metric]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMap(); }));
+document.querySelectorAll('[data-idade]').forEach(b => b.addEventListener('click', () => { st.idade = b.dataset.idade; document.querySelectorAll('[data-idade]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMap(); }));
+
+/* ---------- série mensal ---------- */
+const mensal = C.mensal.map(([y,m,n]) => ({date:new Date(y,m-1,1), y, m, n}));
+let evSel = 0;
+const evbtns = document.getElementById('evbtns');
+C.marcos.forEach((mk,i) => { const b = el('button',null,(i+1) + '. ' + mk.titulo); b.type = 'button'; b.addEventListener('click', () => { evSel = i; drawMes(); }); evbtns.append(b); });
+const chartMes = document.getElementById('chart-mes');
+function drawMes(){
+  const w = chartMes.clientWidth; if(!w) return;
+  const h = Math.round(Math.max(260, Math.min(400, w*0.38))), m = {t:30, r:16, b:30, l:40};
+  const x = d3.scaleTime().domain(d3.extent(mensal, d => d.date)).range([m.l, w-m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(mensal, d => d.n)*1.08]).nice().range([h-m.b, m.t]);
+  const svg = d3.select(chartMes).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h);
+  svg.selectAll('*').remove();
+  const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+  y.ticks(5).forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(NF.format(t)); });
+  d3.timeYear.range(new Date(2017,0,1), new Date(2027,0,1)).filter((d,i) => w > 600 || i % 2 === 0).forEach(d => ax.append('text').attr('x',x(d)).attr('y',h-9).attr('text-anchor','middle').text(d.getFullYear()));
+  const full = mensal.slice(0,-1), part = mensal.slice(-2);
+  svg.append('path').attr('class','series-area').attr('d', d3.area().x(d => x(d.date)).y0(h-m.b).y1(d => y(d.n))(full));
+  svg.append('path').attr('class','series-line').attr('d', d3.line().x(d => x(d.date)).y(d => y(d.n))(full));
+  svg.append('path').attr('class','series-line partial').attr('d', d3.line().x(d => x(d.date)).y(d => y(d.n))(part));
+  const last = mensal[mensal.length-1];
+  svg.append('text').attr('class','lbl m').attr('x',x(last.date)-6).attr('y',Math.min(h-m.b-6, y(last.n)+16)).attr('text-anchor','end').text('out/2026 parcial');
+  const hov = svg.append('g').style('display','none');
+  hov.append('line').attr('class','hov-line').attr('y1',m.t).attr('y2',h-m.b); hov.append('circle').attr('class','hov-dot').attr('r',5);
+  const ht = hov.append('text').attr('class','lbl').attr('font-weight',700), bis = d3.bisector(d => d.date).center;
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',w-m.l-m.r).attr('height',h-m.t-m.b).attr('fill','transparent')
+    .on('pointermove', ev => { const [px] = d3.pointer(ev), d = mensal[bis(mensal, x.invert(px))]; hov.style('display',null); hov.select('line').attr('x1',x(d.date)).attr('x2',x(d.date)); hov.select('circle').attr('cx',x(d.date)).attr('cy',y(d.n)); const right = x(d.date) > w*0.75; ht.attr('x', right ? x(d.date)-9 : x(d.date)+9).attr('y', Math.max(m.t+12, y(d.n)-12)).attr('text-anchor', right ? 'end' : 'start').text(`${MESES[d.m-1]}/${d.y}: ${NF.format(d.n)}`); })
+    .on('pointerleave', () => hov.style('display','none'));
+  C.marcos.forEach((mk,i) => {
+    const ex = x(new Date(mk.data[0], mk.data[1]-1, 1)), on = i === evSel;
+    svg.append('line').attr('class','ev-line').attr('x1',ex).attr('x2',ex).attr('y1',m.t-6).attr('y2',h-m.b).attr('opacity', on ? 1 : .45).style('pointer-events','none');
+    svg.append('circle').attr('class','ev-dot' + (on ? ' on' : '')).attr('cx',ex).attr('cy',m.t-12).attr('r', on ? 10 : 8).attr('tabindex',0).attr('role','button').attr('aria-label','Marco ' + (i+1) + ': ' + mk.titulo)
+      .on('click', () => { evSel = i; drawMes(); }).on('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); evSel = i; drawMes(); } });
+    svg.append('text').attr('class','ev-num').attr('x',ex).attr('y',m.t-8).text(i+1);
+  });
+  if(w > 560){
+    const vale = mensal.filter(d => d.y === 2020).reduce((a,b) => b.n < a.n ? b : a);
+    handNote(svg, x(vale.date) - 2, y(vale.n) - 6, x(vale.date) - 40, y(y.domain()[1]*0.78), 'o isolamento esvaziou os serviços', 'end');
+    const pico = mensal.reduce((a,b) => b.n > a.n ? b : a);
+    handNote(svg, x(pico.date) - 5, y(pico.n) - 2, x(pico.date) - 150, y(y.domain()[1]*0.97), `${MESES[pico.m-1]}/${pico.y}, o maior mês: ${pico.n}`, 'end');
+  }
+  evbtns.querySelectorAll('button').forEach((b,i) => b.setAttribute('aria-pressed', String(i === evSel)));
+  document.getElementById('evtext').textContent = C.marcos[evSel].texto;
+}
+
+/* ---------- faixa etária e raça ---------- */
+const chartIdade = document.getElementById('chart-idade');
+function drawIdade(){
+  const w = chartIdade.clientWidth; if(!w) return;
+  const data = C.faixaEtaria.map(([k,n]) => ({k,n,menor:['0–9','10–14','15–19'].includes(k)}));
+  const h = 300, m = {t:48, r:4, b:28, l:4};
+  const x = d3.scaleBand().domain(data.map(d => d.k)).range([m.l, w-m.r]).padding(0.18), y = d3.scaleLinear().domain([0, d3.max(data, d => d.n)]).range([h-m.b, m.t]);
+  const svg = d3.select(chartIdade).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h);
+  svg.selectAll('*').remove(); const fz = w < 440 ? 10.5 : 12.5;
+  data.forEach(d => {
+    svg.append('rect').attr('class','bar' + (d.menor ? ' soft' : '')).attr('x',x(d.k)).attr('y',y(d.n)).attr('width',x.bandwidth()).attr('height',h-m.b-y(d.n)).attr('rx',3);
+    svg.append('text').attr('class','lbl').style('font-size',fz+'px').attr('x',x(d.k)+x.bandwidth()/2).attr('y',y(d.n)-6).attr('text-anchor','middle').text(small(d.n));
+    svg.append('text').attr('class','lbl m').style('font-size',fz+'px').attr('x',x(d.k)+x.bandwidth()/2).attr('y',h-9).attr('text-anchor','middle').text(d.k);
+  });
+  const men = data.filter(d => d.menor), tot = d3.sum(data, d => d.n), sm = d3.sum(men, d => d.n), x0 = x(men[0].k), x1 = x(men[men.length-1].k) + x.bandwidth(), by = 18;
+  svg.append('path').attr('d',`M${x0},${by+9}V${by}H${x1}V${by+9}`).attr('fill','none').attr('stroke','var(--muted)');
+  svg.append('text').attr('class','lbl').attr('x',x0).attr('y',by-6).attr('font-weight',700).text(`Menores de 20: ${NF.format(sm)} (${P1(sm/tot)})`);
+}
+const RC = [['Branca','c-branca'],['Negra','c-negra'],['Amarela','c-amarela'],['Indígena','c-indigena'],['Ignorado','c-ign']];
+RC.forEach(([k,c]) => { const s = el('span'); s.append(el('span','sw ' + c), document.createTextNode(k)); document.getElementById('raca-legend').append(s); });
+const tt = r => d3.sum(r.slice(1));
+(function(){
+  const r0 = C.racaPorAno[0], rl = C.racaPorAno.find(r => r[0] === 2024);
+  document.getElementById('raca-cap').textContent = `A parcela de mulheres negras passou de ${P1(r0[2]/tt(r0))} em ${r0[0]} para ${P1(rl[2]/tt(rl))} em ${rl[0]}, acima dos ${NF1.format(C.censo2022.negraPct)}% de pessoas negras na população de Campinas (Censo 2022). O "ignorado" (hachurado) caiu de ${P1(r0[5]/tt(r0))} para ${P1(rl[5]/tt(rl))}: parte da mudança pode vir de um preenchimento melhor.`;
+})();
+const chartRaca = document.getElementById('chart-raca'), rTip = el('div','tip'); chartRaca.append(rTip);
+function drawRaca(){
+  const w = chartRaca.clientWidth; if(!w) return;
+  const rowH = 21, gap = 6, m = {t:4, r:6, b:24, l:42}, rows = C.racaPorAno.map(r => ({y:r[0], v:r.slice(1), t:tt(r)}));
+  const h = m.t + rows.length*(rowH+gap) + m.b, x = d3.scaleLinear().domain([0,1]).range([m.l, w-m.r]);
+  const svg = d3.select(chartRaca).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h);
+  svg.selectAll('*').remove();
+  rows.forEach((r,i) => {
+    const yy = m.t + i*(rowH+gap); let acc = 0;
+    svg.append('text').attr('class','lbl m').attr('x',m.l-7).attr('y',yy+rowH/2+4).attr('text-anchor','end').text(r.y);
+    r.v.forEach((n,j) => { const p = n / r.t; if(n > 0) svg.append('rect').attr('class',RC[j][1]).attr('x',x(acc)).attr('y',yy).attr('width',Math.max(0,x(acc+p)-x(acc))).attr('height',rowH).on('pointermove', ev => tipOn(rTip, chartRaca, ev, `${r.y} · ${RC[j][0]}`, `${small(n)} notificações (${P1(p)})`)).on('pointerleave', () => rTip.classList.remove('on')); acc += p; });
+  });
+  const ax = svg.append('g').attr('class','axis');
+  [0,.25,.5,.75,1].forEach(t => ax.append('text').attr('x',x(t)).attr('y',h-6).attr('text-anchor', t === 0 ? 'start' : t === 1 ? 'end' : 'middle').text((t*100) + '%'));
+}
+
+/* ---------- sombra: o que os dados não mostram ---------- */
+(function(){
+  document.getElementById('void-title').textContent = `Parcela "ignorado" nas ${NF.format(C.totalNotificacoes)} notificações`;
+  const gw = document.getElementById('gaps');
+  C.ignorado.forEach(([k,n]) => { const r = el('div','gap-row'), tr = el('span','track'), f = el('span','fill hatched'); f.style.width = (n/C.totalNotificacoes*100) + '%'; tr.append(f); r.append(el('span',null,k), tr, el('span','v', P1(n/C.totalNotificacoes))); gw.append(r); });
+  const hosp = C.unidadeNotificadora[0][1] / d3.sum(C.unidadeNotificadora, d => d[1]);
+  const VOID = [
+    ['Sexo binário na ficha', `O painel filtra por "sexo: feminino". Nessa seleção aparecem ${C.identidade.mulherTrans} mulheres trans e ${C.identidade.homemTrans} homens trans: a ficha registra o sexo, e a identidade de gênero fica num campo à parte, vazio em 38,5% dos casos.`],
+    ['Notificações concentradas nos hospitais', `${P1(hosp)} das notificações vêm de hospitais. Casos acolhidos na atenção básica sem notificação, ou que não chegam a nenhum serviço, não aparecem.`],
+    ['Denominador', 'O painel divide pela população total do distrito, não pela de mulheres. Sem esse dado, não há taxa por 100 mil mulheres, nem por idade ou raça.'],
+    ['Motivação sem registro', 'Em 75,1% das notificações a motivação é "outros" ou não foi informada. Sexismo aparece em 2,2%.']
+  ];
+  const vc = document.getElementById('void-cards');
+  VOID.forEach(([t,s]) => { const c = el('div','card taped'); c.append(el('h3',null,t), el('p',null,s)); vc.append(c); });
+  const TODO = [
+    'Publicar a população feminina por distrito, idade e raça, para taxas corretas.',
+    'Tornar identidade de gênero e orientação sexual campos realmente preenchidos, com formação para perguntar com cuidado.',
+    'Ampliar a notificação na atenção básica, nas escolas e na assistência social, não só na urgência.',
+    'Abrir os dados em formato aberto, com versões datadas, em vez de só um painel.',
+    'Cruzar tentativas (SISNOV) e óbitos (SIM) para entender o caminho entre as duas.',
+    'Ouvir quem está no território: CAPS, centros de saúde, coletivos de mulheres.'
+  ];
+  const tl = document.getElementById('todo-list');
+  TODO.forEach(t => { const li = el('li'); const ic = d3.select(li).append('svg').attr('class','petal').attr('viewBox','-12 -12 24 24').attr('aria-hidden','true'); sunflower(ic.append('g'),0,0,0,10,{petals:10}); li.append(el('span',null,t)); tl.append(li); });
+})();
+
+/* ---------- comparações ---------- */
+const CMP = [];
+function cmpCard(k, title, drawFn, takeaway, src){
+  const c = el('figure','card cmp'); c.append(el('span','k',k), el('h3',null,title));
+  const ch = el('div','chart'); c.append(ch);
+  const tk = el('p','takeaway', takeaway); const sr = el('p','src', src); c.append(tk, sr);
+  document.getElementById('cmp-grid').append(c); CMP.push(() => drawFn(ch));
+}
+// 1. população × notificações por distrito
+const popD = D.map(d => ({nome:d.nome, pop: d.casos / d.inc * 1e5, casos:d.casos}));
+const popT = d3.sum(popD, d => d.pop), casT = d3.sum(popD, d => d.casos);
+popD.forEach(d => { d.pp = d.pop/popT; d.pc = d.casos/casT; });
+cmpCard('Distritos', 'Parte da população × parte das notificações', ch => {
+  const w = ch.clientWidth; if(!w) return; const rows = popD.slice().sort((a,b) => (b.pc-b.pp)-(a.pc-a.pp));
+  const rowH = 34, m = {t:24, r:118, b:6, l:84}, h = m.t + rows.length*rowH + m.b;
+  const x = d3.scaleLinear().domain([0.05, 0.27]).range([m.l, w-m.r]);
+  const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  svg.append('circle').attr('cx',m.l).attr('cy',9).attr('r',5).attr('fill','#a8998a'); svg.append('text').attr('class','lbl m').attr('x',m.l+9).attr('y',13).text('população');
+  svg.append('circle').attr('cx',m.l+96).attr('cy',9).attr('r',5).attr('fill','var(--wine)'); svg.append('text').attr('class','lbl m').attr('x',m.l+105).attr('y',13).text('notificações');
+  rows.forEach((d,i) => {
+    const yy = m.t + i*rowH + rowH/2;
+    svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+4).attr('text-anchor','end').attr('font-weight',700).text(d.nome);
+    svg.append('line').attr('x1',x(d.pp)).attr('x2',x(d.pc)).attr('y1',yy).attr('y2',yy).attr('stroke', d.pc > d.pp ? 'var(--wine)' : '#a8998a').attr('stroke-width',3);
+    svg.append('circle').attr('cx',x(d.pp)).attr('cy',yy).attr('r',6).attr('fill','#a8998a');
+    svg.append('circle').attr('cx',x(d.pc)).attr('cy',yy).attr('r',6).attr('fill','var(--wine)');
+    const right = d.pc > d.pp; svg.append('text').attr('class','lbl').attr('x', x(Math.max(d.pc,d.pp)) + 10).attr('y',yy+4).text(`${P1(d.pp)} → ${P1(d.pc)}`);
+  });
+}, 'O Sul tem 16,2% da população e 25,3% das notificações; o Suleste, 16,3% da população e só 8,7% das notificações. A diferença pode ser de risco, de acesso aos serviços ou de cobertura da rede.', 'População derivada do denominador do painel (casos ÷ incidência). Planilha, 2017–out/2026, todas as idades.');
+// 2. raça: notificações × Censo
+cmpCard('Raça/cor', 'Mulheres negras nas notificações × pessoas negras na cidade', ch => {
+  const w = ch.clientWidth; if(!w) return; const data = C.racaPorAno.map(r => ({y:r[0], p:r[2]/(tt(r)-r[5])}));
+  const h = 240, m = {t:20, r:92, b:26, l:38};
+  const x = d3.scalePoint().domain(data.map(d => d.y)).range([m.l, w-m.r]), y = d3.scaleLinear().domain([0, .6]).range([h-m.b, m.t]);
+  const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  const gy = svg.append('g').attr('class','grid'), ax = svg.append('g').attr('class','axis');
+  [0,.2,.4,.6].forEach(t => { gy.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(t)).attr('y2',y(t)); ax.append('text').attr('x',m.l-6).attr('y',y(t)+4).attr('text-anchor','end').text(t*100 + '%'); });
+  data.forEach((d,i) => { if(w > 520 || i % 2 === 0) ax.append('text').attr('x',x(d.y)).attr('y',h-7).attr('text-anchor','middle').text(d.y); });
+  const yc = y(C.censo2022.negraPct/100);
+  svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',yc).attr('y2',yc).attr('stroke','#a8998a').attr('stroke-width',2).attr('stroke-dasharray','5 4');
+  svg.append('text').attr('class','lbl m').attr('x',w-m.r+4).attr('y',yc+4).text('Censo ' + NF1.format(C.censo2022.negraPct) + '%');
+  svg.append('path').attr('d', d3.line().x(d => x(d.y)).y(d => y(d.p))(data)).attr('fill','none').attr('stroke','#2F4A66').attr('stroke-width',2.5);
+  data.forEach(d => svg.append('circle').attr('cx',x(d.y)).attr('cy',y(d.p)).attr('r',4).attr('fill','#2F4A66'));
+  const l = data.find(d => d.y === 2024); svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',x(l.y)).attr('y',y(l.p)-10).attr('text-anchor','middle').text(P1(l.p));
+}, 'Entre as notificações com raça informada, a parcela de mulheres negras ficou abaixo da parcela de pessoas negras na cidade até 2022 (exceto em 2020) e acima dela de 2023 a 2025, com pico de 47,7% em 2024. Nos distritos com mais população negra (Noroeste, Sudoeste e Sul), a incidência também é maior que no Leste, o de menor população negra.', 'Censo 2022 (IBGE): população total, ambos os sexos. População negra por distrito: Boletim nº 1 SPN/DEVISA (APS). Comparação exata exigiria a população feminina por raça e distrito.');
+// 3. menores de 20 por distrito
+cmpCard('Idade', 'Quanto cada distrito perde num recorte só de adultas', ch => {
+  const w = ch.clientWidth; if(!w) return; const rows = D.map(d => ({nome:d.nome, p:(d.casos-d.casos20)/d.casos, n:d.casos-d.casos20})).sort((a,b) => b.p-a.p);
+  const rowH = 32, m = {t:4, r:96, b:4, l:84}, h = m.t + rows.length*rowH + m.b, x = d3.scaleLinear().domain([0,.35]).range([m.l, w-m.r]);
+  const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  rows.forEach((d,i) => { const yy = m.t + i*rowH; svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+rowH/2+4).attr('text-anchor','end').attr('font-weight',700).text(d.nome); svg.append('rect').attr('class','bar' + (i === 0 ? ' hl' : '')).attr('x',m.l).attr('y',yy+6).attr('width',x(d.p)-m.l).attr('height',rowH-12).attr('rx',3); svg.append('text').attr('class','lbl').attr('x',x(d.p)+6).attr('y',yy+rowH/2+4).text(`${P1(d.p)} (${NF.format(d.n)})`); });
+}, 'No Noroeste, quase um terço das notificações (31,7%) é de menores de 20 anos; no Suleste, 19,8%. Excluir adolescentes muda mais o retrato de uns distritos do que de outros.', 'Diferença entre a planilha (todas as idades) e a captura do painel com 20 a 80+ anos.');
+// 4. antes, durante e depois da pandemia
+cmpCard('Tempo', 'Média de notificações por mês', ch => {
+  const w = ch.clientWidth; if(!w) return; const avg = ys => d3.mean(mensal.filter(d => ys.includes(d.y)), d => d.n);
+  const data = [['2017–2019', avg([2017,2018,2019])],['2020', avg([2020])],['2021–2025', avg([2021,2022,2023,2024,2025])]];
+  const h = 220, m = {t:28, r:10, b:28, l:10}, x = d3.scaleBand().domain(data.map(d => d[0])).range([m.l, w-m.r]).padding(.35), y = d3.scaleLinear().domain([0, 60]).range([h-m.b, m.t]);
+  const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  data.forEach((d,i) => { svg.append('rect').attr('class','bar' + (i === 1 ? ' alt' : '')).attr('x',x(d[0])).attr('y',y(d[1])).attr('width',x.bandwidth()).attr('height',h-m.b-y(d[1])).attr('rx',4); svg.append('text').attr('class','lbl').attr('font-weight',800).style('font-size','15px').attr('x',x(d[0])+x.bandwidth()/2).attr('y',y(d[1])-8).attr('text-anchor','middle').text(NF1.format(d[1])); svg.append('text').attr('class','lbl m').attr('x',x(d[0])+x.bandwidth()/2).attr('y',h-8).attr('text-anchor','middle').text(d[0]); });
+}, 'De 21,7 notificações por mês antes da pandemia para 51,7 depois dela: 2,4 vezes mais. O salto coincide com capacitações e com a expansão da rede notificadora.', 'Planilha, série mensal. 2026 fora da média por estar incompleto.');
+// 5. sazonalidade (setembro amarelo)
+cmpCard('Setembro Amarelo', 'Há mais notificações em setembro?', ch => {
+  const w = ch.clientWidth; if(!w) return; const anos = d3.range(2017, 2026), tot = {}; anos.forEach(a => tot[a] = d3.sum(mensal.filter(d => d.y === a), d => d.n));
+  const idx = d3.range(1,13).map(mo => ({mo, v: d3.mean(anos, a => { const r = mensal.find(d => d.y === a && d.m === mo); return r.n / (tot[a]/12); })}));
+  const h = 220, m = {t:18, r:6, b:26, l:46}, x = d3.scaleBand().domain(idx.map(d => d.mo)).range([m.l, w-m.r]).padding(.18), y = d3.scaleLinear().domain([0, 1.4]).range([h-m.b, m.t]);
+  const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(1)).attr('y2',y(1)).attr('stroke','var(--muted)').attr('stroke-dasharray','4 3');
+  svg.append('text').attr('class','lbl m').attr('x',m.l-4).attr('y',y(1)+4).attr('text-anchor','end').text('média');
+  idx.forEach(d => { svg.append('rect').attr('class','bar' + (d.mo === 9 ? ' hl' : (d.v < 1 ? ' soft' : ''))).attr('x',x(d.mo)).attr('y',y(d.v)).attr('width',x.bandwidth()).attr('height',h-m.b-y(d.v)).attr('rx',2); svg.append('text').attr('class','lbl m').attr('x',x(d.mo)+x.bandwidth()/2).attr('y',h-8).attr('text-anchor','middle').style('font-size','11px').text(MESES[d.mo-1]); });
+}, 'Não. Setembro fica abaixo da média mensal (0,91); outubro (1,29) e dezembro (1,23) ficam acima. A campanha não aparece como pico de notificações, e o padrão pode refletir rotinas de registro, não só de sofrimento.', 'Índice = notificações do mês ÷ média mensal do ano, médio entre 2017 e 2025.');
+// 6. mulheres × homens e Campinas × Brasil (boletim)
+cmpCard('Sexo e Brasil', 'Mulheres × homens, Campinas × Brasil', ch => {
+  const w = ch.clientWidth; if(!w) return; const b = C.boletim;
+  const h = 250, svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
+  const m = 10, half = (w - 3*m)/2, tot = b.tentMulheres + b.tentHomens;
+  svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',m).attr('y',16).text('Tentativas notificadas, 2019–2024');
+  const xs = d3.scaleLinear().domain([0, tot]).range([m, m+half]);
+  svg.append('rect').attr('x',m).attr('y',30).attr('width',xs(b.tentMulheres)-m).attr('height',34).attr('fill','var(--wine)').attr('rx',3);
+  svg.append('rect').attr('x',xs(b.tentMulheres)).attr('y',30).attr('width',xs(tot)-xs(b.tentMulheres)).attr('height',34).attr('fill','#a8998a').attr('rx',3);
+  svg.append('text').attr('class','lbl').attr('x',m).attr('y',84).text(`Mulheres ${NF.format(b.tentMulheres)} (${P1(b.tentMulheres/tot)})`);
+  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',102).text(`Homens ${NF.format(b.tentHomens)} (${P1(b.tentHomens/tot)})`);
+  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',128).style('font-size','12px').text('Óbitos por suicídio: maiores entre homens');
+  svg.append('text').attr('class','lbl m').attr('x',m).attr('y',145).style('font-size','12px').text('(dado do SIM a extrair)');
+  const ox = 2*m + half; svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',ox).attr('y',16).text('Faixa etária das tentativas');
+  const yb = d3.scaleLinear().domain([0,80]).range([h-30, 40]), bw = Math.min(34, half/6);
+  [['10–19',0],['20–59',1]].forEach(([k,i]) => {
+    const gx = ox + 10 + i*(half/2);
+    [[b.idadeCampinas[k],'var(--wine)','Campinas'],[b.idadeBrasil[k],'#a8998a','Brasil']].forEach(([v,c,lab],j) => {
+      svg.append('rect').attr('x',gx + j*(bw+4)).attr('y',yb(v)).attr('width',bw).attr('height',h-30-yb(v)).attr('fill',c).attr('rx',2);
+      svg.append('text').attr('class','lbl').style('font-size','11.5px').attr('x',gx + j*(bw+4) + bw/2).attr('y',yb(v)-5).attr('text-anchor','middle').text(NF1.format(v) + '%');
+    });
+    svg.append('text').attr('class','lbl m').attr('x',gx + bw + 2).attr('y',h-12).attr('text-anchor','middle').text(k + ' anos');
+  });
+}, 'Mulheres são 70,6% das tentativas notificadas, mas os homens morrem mais por suicídio: tentativa e óbito contam histórias diferentes. Por idade, Campinas se parece com o Brasil (vinho: Campinas; cinza: Brasil).', 'Boletim SISNOV nº 18 (ambos os sexos, residentes), que cita o Boletim Epidemiológico nº 33 do Ministério da Saúde (Brasil, 2010–2019).');
+const TODO_CMP = [
+  ['Mulheres × homens por distrito, idade e raça', 'Mesmos filtros do painel, trocando o sexo para masculino.'],
+  ['Tentativas (SISNOV) × óbitos (SIM) de mulheres', 'TabNet do SIM, CID-10 X60–X84 e Y87.0, por ano, idade e raça.'],
+  ['Taxa por 100 mil mulheres', 'População feminina por distrito e faixa etária (Censo 2022 / estimativas da SMS).'],
+  ['Tentativa de suicídio × outras violências contra mulheres', 'Mesmo painel, violência principal "todas, exceto trabalho infantil", por distrito.'],
+  ['Campinas × cidades parecidas', 'Sinan nacional (TabNet/DATASUS) para municípios de porte semelhante.']
+];
+TODO_CMP.forEach(([t,s]) => { const li = el('li'); li.append(el('b',null,t), el('span','muted',s)); document.getElementById('todo-cmp').append(li); });
+
+/* ---------- princípios ---------- */
+const PR = [
+  {n:1, t:'Examinar o poder', def:'O Feminismo de Dados começa analisando como o poder opera no mundo, e quem ele favorece e desfavorece.', q:{quem:'Quem decide o que entra na ficha de notificação: o Ministério da Saúde (Sinan) e a SMS de Campinas, não as mulheres notificadas.', como:'Por campos fixos e categorias fechadas, preenchidos sobretudo na urgência hospitalar.', paraquem:'Para a vigilância epidemiológica e a gestão, que usam o dado para planejar serviços.', porque:'Porque as categorias da ficha definem o que pode ser contado e, assim, o que entra nos relatórios e no planejamento.'}, viz:'matriz'},
+  {n:2, t:'Desafiar o poder', def:'Examinar o poder não basta: é preciso agir contra estruturas desiguais, inclusive produzindo contra-dados.', q:{quem:'Nós, como grupo, reorganizando dados públicos com outras perguntas.', como:'Mostrando o que o painel esconde: a parcela "ignorado", o denominador da incidência, o efeito de excluir menores de 20 anos.', paraquem:'Para a turma, para a rede de cuidado e para quem lê o boletim sem essas perguntas.', porque:'Porque o painel apresenta os números sem dizer como foram produzidos nem o que ficou de fora.'}, viz:'contra'},
+  {n:3, t:'Valorizar a emoção e a corporificação', star:true, def:'Conhecimento também vem de pessoas, corpos e afetos. A visualização pode fazer sentir, não só informar, rompendo o "truque de deus" da visão neutra de lugar nenhum.', q:{quem:'As mulheres por trás de cada notificação e o grupo, que escolheu como representá-las.', como:'Com um jardim em que cada girassol são 10 mulheres, um ano que passa como um dia, som feito de dados e a escala humana: uma notificação a cada poucas horas.', paraquem:'Para que quem assiste perceba a dimensão dos números antes da análise.', porque:'Porque um total anual numa tabela esconde a escala do que está sendo contado.'}, viz:'pontos'},
+  {n:4, t:'Repensar binarismos e hierarquias', def:'Questionar classificações binárias e hierárquicas que contam algumas pessoas e apagam outras.', q:{quem:'Quem não cabe nas caixas: pessoas trans, quem tem a raça ou a orientação sexual "ignorada".', como:'O filtro do painel é "sexo: feminino", binário; identidade de gênero e orientação sexual ficam em campos separados e frequentemente vazios.', paraquem:'Para quem decide que categorias a ficha tem e quais são obrigatórias.', porque:'Porque, sem esses campos preenchidos, não é possível saber se pessoas trans ou LGBTQIA+ estão mais expostas.'}, viz:'apaga'},
+  {n:5, t:'Abraçar o pluralismo', def:'O conhecimento mais completo vem da síntese de muitas perspectivas, com prioridade para os saberes locais e de quem vive o problema.', q:{quem:'Profissionais de CAPS e centros de saúde, conselheiras tutelares, coletivos de mulheres das periferias, sobreviventes.', como:'Comparando os distritos e reconhecendo que o painel, sozinho, não explica as diferenças entre eles.', paraquem:'Para que a análise não seja só de quem está longe do território.', porque:'Porque a diferença entre distritos pode ser de acesso aos serviços, e isso só quem está na ponta explica.'}, viz:'vozes'},
+  {n:6, t:'Considerar o contexto', def:'Dados não são neutros nem objetivos: são produtos de relações sociais desiguais, e o contexto é essencial para analisá-los com ética.', q:{quem:'A rede que notifica, que mudou ao longo do tempo.', como:'Lendo cada número com o que aconteceu: pandemia, capacitações, nova divisão de distritos, mudanças na lei.', paraquem:'Para evitar conclusões erradas, como "a violência caiu no Sul".', porque:'Porque notificação não é ocorrência.'}, viz:'contexto'},
+  {n:7, t:'Tornar o trabalho visível', def:'O trabalho da ciência de dados é feito por muitas mãos. O Feminismo de Dados torna esse trabalho visível para que seja reconhecido e valorizado.', q:{quem:'Profissionais de enfermagem, médicas, assistentes sociais, educadoras, equipes do DEVISA/CIE, e o cuidado não pago das famílias.', como:'Cada notificação é uma ficha preenchida por um profissional depois do atendimento.', paraquem:'Para que se reconheça quem produz o dado, e não só quem o publica.', porque:'Porque os números do painel dependem desse trabalho, que raramente aparece nos relatórios.'}, viz:'trabalho'}
+];
+const MATRIZ = [['Estrutural','Leis e políticas que organizam quem é contado: Sinan, notificação compulsória, Lei 13.931/2019, financiamento do SUS.'],['Disciplinar','Regras e rotinas que aplicam a estrutura: campos da ficha, protocolos da urgência, o que é obrigatório e o que pode ficar "ignorado".'],['Hegemônico','Ideias que circulam como normais: o estigma do suicídio, a ideia de sexo binário, o hospital como lugar "certo" da notificação.'],['Interpessoal','O encontro entre profissional e paciente: tempo, vínculo e confiança decidem o que é perguntado e o que é registrado.']];
+const acc = document.getElementById('pr-acc');
+let mxSel = 0, prOpen = -1;
+/* ícones: do grão (1) ao jardim (7) */
+function growthIcon(svgSel, i){
+  const g = svgSel.append('g'), base = 50, stem = '#50722a', leaf = '#50722a';
+  const st = (h) => g.append('path').attr('d',`M23,${base} C21,${base-h*0.4} 25,${base-h*0.7} 23,${base-h}`).attr('fill','none').attr('stroke',stem).attr('stroke-width',2.2).attr('stroke-linecap','round');
+  const lf = (y, dir) => g.append('path').attr('d', dir > 0 ? `M23,${y} q7,-7 13,-3 q-6,6 -13,3` : `M23,${y} q-7,-7 -13,-3 q6,6 13,3`).attr('fill',leaf);
+  if(i === 0){ g.append('ellipse').attr('cx',23).attr('cy',40).attr('rx',5).attr('ry',7.5).attr('transform','rotate(28 23 40)').attr('fill','#6B4423'); g.append('path').attr('d','M18,48 q5,-3 10,0').attr('stroke','#c4b8a7').attr('stroke-width',1.5).attr('fill','none'); return; }
+  if(i === 1){ st(20); lf(38,-1); return; }
+  if(i === 2){ st(24); lf(38,-1); lf(34,1); return; }
+  if(i === 3){ st(30); lf(42,-1); lf(36,1); g.append('circle').attr('cx',23).attr('cy',base-31).attr('r',5).attr('fill',leaf); return; }
+  if(i === 4){ st(30); lf(42,-1); sunflower(g, 23, 0, base-32, 9, {petals:9}); return; }
+  if(i === 5){ st(32); lf(42,-1); lf(38,1); sunflower(g, 23, 0, base-34, 12, {petals:16}); return; }
+  [[14,24,7],[32,20,7],[23,12,8]].forEach(([x,y,r]) => { g.append('line').attr('x1',x).attr('x2',x).attr('y1',y).attr('y2',base).attr('stroke',stem).attr('stroke-width',1.6); sunflower(g, x, 0, y, r, {petals:12}); });
+}
+function renderPrinciple(idx, panel){
+  const p = PR[idx];
+  panel.replaceChildren();
+  panel.append(el('p','def muted', p.def));
+  const q = el('div','qwh'); [['Quem',p.q.quem],['Como',p.q.como],['Para quem',p.q.paraquem],['Por quê',p.q.porque]].forEach(([k,v]) => { const c = el('div','card'); c.append(el('b',null,k), el('p',null,v)); q.append(c); }); panel.append(q);
+  const viz = el('div','card'); panel.append(viz);
+  const note = t => { const pp = el('p','muted',t); pp.style.cssText = 'font-size:15px;margin-top:12px'; viz.append(pp); };
+  if(p.viz === 'matriz'){
+    viz.append(el('p','fig-title','Matriz da dominação (Patricia Hill Collins) aplicada ao SISNOV · clique nos domínios'));
+    const mx = el('div','matrix'); MATRIZ.forEach(([k,v],i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(i === mxSel)); b.append(el('b',null,k), el('span',null,v)); b.addEventListener('click', () => { mxSel = i; renderPrinciple(idx, panel); }); mx.append(b); }); viz.append(mx);
+    note('Perigo do privilégio: quem projeta o sistema raramente é quem é notificado nele, e por isso os pontos cegos passam despercebidos.');
+  } else if(p.viz === 'contra'){
+    viz.append(el('p','fig-title','O que este trabalho faz que o painel não faz')); const ul = el('ul','checklist');
+    ['Mostra a parcela "ignorado" de cada variável, em vez de escondê-la.','Explica que a incidência usa a população total, e não a de mulheres.','Compara recortes de idade e mostra quem sai quando se escolhe "só adultas".','Compara notificações com o Censo e com a população de cada distrito.','Não mostra o meio utilizado, seguindo a OMS, e protege células pequenas.'].forEach(t => ul.append(el('li',null,t))); viz.append(ul);
+  } else if(p.viz === 'pontos'){
+    const full = anual.filter(d => d.y !== ultimoAno), last = full[full.length-1];
+    viz.append(el('p','fig-title',`Cada ponto é uma notificação de ${last.y}: ${NF.format(last.n)} mulheres`));
+    const g = el('div','dots-grid'); for(let i=0;i<last.n;i++) g.append(el('i')); g.setAttribute('role','img'); g.setAttribute('aria-label', `${NF.format(last.n)} pontos`); viz.append(g);
+    const a = el('a',null,'Ver o vídeo dos girassóis →'); a.href = '#historia'; a.style.cssText = 'display:inline-block;margin-top:12px;font-weight:700'; a.addEventListener('click', e => { e.preventDefault(); showTab('historia'); setTimeout(() => document.getElementById('h-jardim').scrollIntoView({behavior:'smooth'}), 60); }); viz.append(a);
+  } else if(p.viz === 'apaga'){
+    viz.append(el('p','fig-title','O que o sistema apaga'));
+    const gw = el('div','gaps'); C.ignorado.slice(0,4).forEach(([k,n]) => { const r = el('div','gap-row'), tr = el('span','track'), f = el('span','fill hatched'); f.style.width = (n/C.totalNotificacoes*100) + '%'; tr.append(f); r.append(el('span',null,k), tr, el('span','v', P1(n/C.totalNotificacoes))); gw.append(r); }); viz.append(gw);
+    note(`Dentro do filtro "sexo: feminino" aparecem ${C.identidade.mulherTrans} mulheres trans e ${C.identidade.homemTrans} homens trans.`);
+  } else if(p.viz === 'vozes'){
+    viz.append(el('p','fig-title','Incidência acumulada por distrito, por 100 mil habitantes (todas as idades)'));
+    const mi = el('div','mini'), mx = d3.max(D, d => d.inc);
+    D.slice().sort((a,b) => b.inc - a.inc).forEach(d => { const r = el('div','mini-row'), tr = el('span','track'), f = el('span','fill'); f.style.width = (d.inc/mx*100) + '%'; tr.append(f); r.append(el('span',null,d.nome), tr, el('span','v',NF1.format(d.inc))); mi.append(r); });
+    viz.append(mi);
+    note('A incidência no Sul é quase três vezes a do Suleste. Parte dessa diferença pode vir do acesso aos serviços e da cobertura da rede, algo que o painel não mostra.');
+  } else if(p.viz === 'contexto'){
+    viz.append(el('p','fig-title','Antes de interpretar um número, pergunte')); const ul = el('ul','checklist');
+    ['A rede passou a notificar mais? (capacitações de 2023 e 2024, escolas notificando)','O acesso aos serviços mudou? (pandemia em 2020)','O território mudou? (Suleste criado em 2024)','Qual é o denominador? (população total, não a de mulheres)','O ano está completo? (2026 vai só até outubro)'].forEach(t => ul.append(el('li',null,t))); viz.append(ul);
+  } else if(p.viz === 'trabalho'){
+    viz.append(el('p','fig-title','Quem fez as notificações de tentativa de suicídio de mulheres'));
+    const mi = el('div','mini'), tot = d3.sum(C.unidadeNotificadora, d => d[1]); C.unidadeNotificadora.forEach(([k,n]) => { const r = el('div','mini-row'), tr = el('span','track'), f = el('span','fill'); f.style.width = (n/tot*100) + '%'; tr.append(f); r.append(el('span',null,k), tr, el('span','v',P1(n/tot))); mi.append(r); }); viz.append(mi);
+    note('No conjunto das violências, a Rede Mário Gatti de Urgência e Emergência fez 6.619 notificações entre 2019 e 2024, e a equipe da CIE/DEVISA organizou o boletim que usamos.');
+  }
+}
+PR.forEach((p,i) => {
+  const item = el('div','pr-item'), head = el('button','pr-head'), panel = el('div','pr-body');
+  head.type = 'button'; head.id = 'pr-h' + p.n; panel.id = 'pr-b' + p.n; panel.hidden = true;
+  head.setAttribute('aria-expanded','false'); head.setAttribute('aria-controls', panel.id);
+  panel.setAttribute('role','region'); panel.setAttribute('aria-labelledby', head.id);
+  head.append(el('span','pr-num', String(p.n).padStart(2,'0')));
+  const ic = d3.select(head).append('svg').attr('class','pr-ico').attr('viewBox','5 4 36 48').attr('aria-hidden','true'); growthIcon(ic, i);
+  head.append(el('span','pr-title', p.t));
+  head.append(el('span','pr-focus', p.star ? 'foco do grupo' : ''));
+  const ch = d3.select(head).append('svg').attr('class','pr-chev').attr('viewBox','0 0 20 20').attr('aria-hidden','true');
+  ch.append('path').attr('d','M5 8 L10 13 L15 8').attr('fill','none').attr('stroke','currentColor').attr('stroke-width',1.8).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+  head.addEventListener('click', () => {
+    const open = head.getAttribute('aria-expanded') === 'true';
+    acc.querySelectorAll('.pr-head').forEach(h => h.setAttribute('aria-expanded','false'));
+    acc.querySelectorAll('.pr-body').forEach(b => { b.hidden = true; });
+    if(!open){ head.setAttribute('aria-expanded','true'); panel.hidden = false; renderPrinciple(i, panel); prOpen = i;
+      requestAnimationFrame(() => { const r = head.getBoundingClientRect(); if(r.top < 70 || r.top > window.innerHeight*0.6) window.scrollTo({top: r.top + window.scrollY - 80, behavior:'smooth'}); }); }
+    else prOpen = -1;
+  });
+  item.append(head, panel); acc.append(item);
+});
+
+/* ---------- apoio, equipe, fontes ---------- */
+C.ajuda.forEach(([n,t]) => { const d = el('div','card'); d.append(el('b',null,n), el('span',null,t)); document.getElementById('help-grid').append(d); });
+const BIO = [
+  ['Origem','Cada número começa numa ficha de notificação de violência interpessoal e autoprovocada, preenchida por um profissional depois do atendimento, em geral num hospital ou pronto-atendimento.'],
+  ['Sistema','A ficha entra no SISNOV, o sistema de Campinas criado em 2005, integrado ao Sinan do Ministério da Saúde. A equipe da CIE/DEVISA consolida e publica boletins.'],
+  ['Painel',`Usamos o Painel de Monitoramento de Violências da Prefeitura, atualizado em ${C.atualizacaoPainel} e consultado em ${C.extracao}, e o Boletim SISNOV nº 18 (dezembro de 2025).`],
+  ['Nosso recorte',`Violência autoprovocada, com violência principal "tentativa de suicídio/suicídio"; sexo feminino; município de notificação Campinas; ${C.periodo.texto.toLowerCase()}.`],
+  ['O que falta','Quem não chegou a um serviço; identidade de gênero, orientação sexual e motivação, muitas vezes em branco; a população feminina por distrito; os óbitos (SIM).'],
+  ['Escolhas éticas','Não mostramos o meio utilizado (orientação da OMS). Valores de 1 a 4 aparecem como "<5". O mapa usa o limite do IBGE e divisas digitalizadas do mapa da SMS, com erro de 100 a 300 m.']
+];
+BIO.forEach(([k,v]) => { const c = el('div','card'); c.append(el('h3',null,k), el('p',null,v)); document.getElementById('bio').append(c); });
+C.equipe.forEach(n => { const li = el('li'); txtWithTodo(li, n); document.getElementById('equipe-list').append(li); });
+C.disciplina.forEach(n => document.getElementById('disciplina').append(el('li',null,n)));
+const REFS = [
+  ['D\'IGNAZIO, C.; KLEIN, L. F. Data Feminism. MIT Press, 2020.','https://data-feminism.mitpress.mit.edu/'],
+  ['Prefeitura de Campinas. Painel de Monitoramento de Violências (SISNOV/Sinan).','https://campinas.sp.gov.br/sites/vigiviolencias/painel-de-monitoramento'],
+  ['DEVISA/SMS Campinas. Boletim Epidemiológico SISNOV nº 18, dez. 2025.', null],
+  ['DEVISA/SMS Campinas. Boletim nº 1 SPN (saúde da população negra), 2024.','https://portal-api.campinas.sp.gov.br/sites/default/files/secretarias/arquivos-avulsos/125/2024/03/21-104624/Boletim_01_SPN_DEVISA_SMS.pdf'],
+  ['IBGE. Censo Demográfico 2022: identificação étnico-racial.', null],
+  ['Datos contra el Feminicidio (Data + Feminism Lab, MIT).','https://datoscontrafeminicidio.net/pt/pagina-inicial/'],
+  ['OMS. Preventing suicide: a resource for media professionals, 2023.', null],
+  ['Brasil. Lei nº 13.931, de 10 de dezembro de 2019.', null]
+];
+REFS.forEach(([t,u]) => { const li = el('li'); if(u){ const a = el('a',null,t); a.href = u; a.rel = 'noopener'; li.append(a); } else li.textContent = t; document.getElementById('refs').append(li); });
+document.getElementById('foot').textContent = `Cristina Oliveira Romanin, Letízia Manuella Serqueira Eugênio e Rogério Matheus Gomes Moura, ${C.disciplina[0]} (${C.disciplina[2]}), em novembro de 2026. Usamos só dados públicos agregados. Se precisar conversar, ligue 188.`;
+
+/* ---------- desenho ---------- */
+function drawVisible(){
+  if(curTab === 'inicio') drawHero();
+  if(curTab === 'historia'){ drawGarden(); renderMap(); drawMes(); drawIdade(); drawRaca(); }
+  if(curTab === 'comparacoes') CMP.forEach(f => f());
+  if(curTab === 'dss' && window.dssCentrar) window.dssCentrar();
+}
+showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio', false);
+let raf = 0, lastW = document.documentElement.clientWidth;
+new ResizeObserver(() => { const cw = document.documentElement.clientWidth; if(cw === lastW) return; lastW = cw; cancelAnimationFrame(raf); raf = requestAnimationFrame(drawVisible); }).observe(document.body);
+})();
+</script>
+<!-- @@JS:caminho-do-dado@@ -->
+<!-- @@JS:girassol-dss@@ -->
+</body>
+</html>
