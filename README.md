@@ -26,9 +26,14 @@ quem quiser reproduzir ou reaproveitar só uma delas copia só aquela pasta.
 | [`girassol-dss/`](girassol-dss/) | Girassol dos determinantes sociais da saúde: o que a ficha registra sobre a vida das mulheres | HTML + CSV | [README](girassol-dss/README.md) |
 | [`analises-datasus/`](analises-datasus/) | Comparações com os microdados do DATASUS: internações, óbitos, estado de SP, Brasil e outras cidades | Notebooks Python (Colab) | [README](analises-datasus/README.md) |
 
-O **site** junta as cinco partes numa página com abas, na ordem da apresentação: a história
-(vídeo, mapa, linha do tempo, quem aparece e o que os dados não mostram), o caminho do dado,
-os determinantes, as comparações, os 7 princípios e as recomendações.
+O **site** junta as cinco partes numa página com abas, na ordem da apresentação: Início,
+A base (de onde vêm os dados, como chegamos a eles, o caminho do dado e o recorte), Luz (o que
+os dados mostram: vídeo, mapa, linha do tempo e quem aparece), Sombra (o que os dados não
+mostram, quem a ficha quase não enxerga e o girassol dos determinantes), Comparações, Os 7
+Princípios (com as recomendações e o bordado), Raízes (o caminho do trabalho, o que deixamos de
+lado e quem nos ajudou) e Equipe. A aba Apoio (encaminhamentos, onde as notificações começam e
+onde buscar ajuda, com CVV, Mapa da Saúde Mental, serviços da Unicamp e os 15 CAPS de Campinas)
+abre pelo botão "Apoio", no topo de todas as páginas.
 
 ## 2. Estrutura do repositório
 
@@ -44,7 +49,12 @@ trazer-a-luz/
 │   ├── extrair_planilha.py  # refaz o dados_planilha.json a partir da planilha
 │   └── d3.v7.min.js         # biblioteca D3, embutida no site para funcionar sem internet
 ├── midia/
-│   └── girassois_sonificacao.mp4   # cópia comprimida do vídeo (≈10 MB)
+│   ├── girassois_sonificacao.mp4   # cópia comprimida do vídeo (≈10 MB)
+│   ├── bordado.jpg          # foto do mapa bordado (abas Os 7 Princípios e Raízes)
+│   ├── reuniao_juliana.jpg  # reunião com a Caju Cultura (aba Raízes)
+│   ├── prints/              # prints do TabNet, do pedido de acesso e do painel (aba A base)
+│   ├── equipe/              # fotos do grupo (aba Equipe)
+│   └── processo/            # fotos do processo, no carrossel da aba Equipe
 ├── visualizacao-girassois/  # parte 1: vídeo e sonificação
 ├── mapa-campinas/           # parte 2: mapa dos distritos
 ├── caminho-do-dado/         # parte 3: tabuleiro
@@ -58,8 +68,9 @@ O `montar_site.py` lê as pastas e escreve o `index.html` da raiz:
 
 | O site pega | De onde |
 |---|---|
-| Aba "O caminho do dado" (página, estilos e textos das casas) | `caminho-do-dado/index.html` e `casas.csv` |
-| Aba "Determinantes" (página, estilos e textos das partes) | `girassol-dss/index.html` e `determinantes.csv` |
+| Tabuleiro da aba "A base" (página, estilos e textos das casas) | `caminho-do-dado/index.html` e `casas.csv` |
+| Girassol dos determinantes da aba "Sombra" (página, estilos e textos das partes) | `girassol-dss/index.html` e `determinantes.csv` |
+| Prints da aba "A base" e fotos das abas Raízes, Equipe e Os 7 Princípios | `midia/` |
 | Polígonos e números do mapa | `mapa-campinas/dados/` |
 | Cartões 7 a 12 da aba "Comparações" | `analises-datasus/resultados/resultados_02.json` e `resultados_03.json` |
 | Gráfico mensal e de raça/cor | `site/dados_planilha.json`, extraído de `visualizacao-girassois/dados/Painel_Violencias_Campinas_filtrado.xlsx` |
