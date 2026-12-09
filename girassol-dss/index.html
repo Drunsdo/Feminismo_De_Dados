@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Paleta: creme, marrom de semente, verde de folha e amarelo de girassol */
 :root{
   color-scheme:light;
   --fundo:#fff8e8; --cartao:#fffdf7; --linha:#e0d5c0; --linha-forte:#c4b8a7;
@@ -128,7 +127,6 @@ svg#flor{width:100%;min-width:560px;height:auto;display:block}
   <p class="rodape">Se você precisar de ajuda, ligue 188 · CVV – Centro de Valorização da Vida · Ligação gratuita, 24 horas · também por chat e e-mail em <a href="https://cvv.org.br">cvv.org.br</a></p>
 </main>
 
-<!-- Conteúdo: vem de determinantes.csv. A versão de arquivo único preenche este bloco. -->
 <script type="text/plain" id="dados-embutidos"></script>
 
 <script>
@@ -147,7 +145,6 @@ const FICHA = "ficha_sisnov_sinan2015.pdf";
 
 let itens = [], porId = {}, atual = -1;
 
-/* ---------- CSV ---------- */
 function lerCSV(texto){
   texto = texto.replace(/^﻿/, "");
   const linhas = []; let campo = "", linha = [], aspas = false;
@@ -171,7 +168,6 @@ async function carregar(){
   return lerCSV(await r.text());
 }
 
-/* ---------- geometria ---------- */
 function el(tag, attrs = {}, pai){ const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (pai) pai.appendChild(e); return e; }
 function txt(pai, x, y, s, attrs = {}){ const t = el("text", Object.assign({x, y, fill:C.titulo}, attrs), pai); t.textContent = s; return t; }
 const rad = g => g * Math.PI / 180;
@@ -195,13 +191,11 @@ function parteG(svg, item){
   return g;
 }
 
-/* ---------- desenho ---------- */
 function desenhar(){
   const svg = document.getElementById("flor");
   const defs = el("defs", {}, svg);
   const corPorEstado = e => e === "cheia" ? C.titulo : e === "contorno" ? C.titulo : C.suave;
 
-  /* faixa externa: contexto */
   const faixa = itens.filter(i => i.parte === "faixa");
   const passoF = 180 / faixa.length;
   faixa.forEach((it, k) => {
@@ -214,7 +208,6 @@ function desenhar(){
     const tp = el("textPath", {href:"#" + id, startOffset:"50%"}, t); tp.textContent = it.rotulo;
   });
 
-  /* pétalas: determinantes estruturais */
   const petalas = itens.filter(i => i.parte === "petala");
   const passoP = 180 / petalas.length;
   const grupoPetalas = el("g", {class:"abrir"}, svg);
@@ -239,7 +232,6 @@ function desenhar(){
     linhas.forEach((l, i) => txt(pg, px, py + 6 + (i - (linhas.length-1)/2) * 19, l, {"text-anchor":"middle", class:"serif", "font-size": l.length > 10 ? 14 : 17, "font-weight":600, fill:corPorEstado(it.estado), "font-style": it.estado === "vazia" ? "italic" : "normal"}));
   });
 
-  /* anel verde: determinantes intermediários */
   const anel = itens.filter(i => i.parte === "anel");
   const passoA = 180 / anel.length;
   anel.forEach((it, k) => {
@@ -256,7 +248,6 @@ function desenhar(){
     });
   });
 
-  /* miolo */
   const mi = porId.miolo, gm = parteG(svg, mi);
   el("path", {d:`M${CX-R.miolo} ${CY}A${R.miolo} ${R.miolo} 0 0 1 ${CX+R.miolo} ${CY}Z`, fill:C.semente, stroke:C.semente, "stroke-width":1.6, class:"forma"}, gm);
   for (let rr = 22; rr < R.miolo - 8; rr += 13){
@@ -264,7 +255,6 @@ function desenhar(){
   }
   txt(gm, CX, CY - 22, mi.rotulo, {"text-anchor":"middle", class:"serif", "font-size":19, "font-weight":600, fill:C.fundo});
 
-  /* chão e caule: coesão social */
   el("line", {x1:40, y1:CY, x2:860, y2:CY, stroke:C.linhaForte, "stroke-width":1.2}, svg);
   const co = porId.coesao, gc = parteG(svg, co);
   const st = estilo(co.estado, "caule");
@@ -278,7 +268,6 @@ function desenhar(){
 
 }
 
-/* ---------- painel ---------- */
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fontes(it){
   const li = [];

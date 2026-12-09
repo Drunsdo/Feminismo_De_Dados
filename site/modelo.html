@@ -10,7 +10,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Mundo visual único: papel claro por padrão (o que os dados mostram); a página escurece só quando a história fala do que os dados NÃO mostram, e amanhece de novo. Amarelo girassol = luz; vinho = alerta. */
   --paper:#fff8e8;
   --night:#24170c;
   --sun:#e9b10d;
@@ -21,7 +20,6 @@
   --text-serif:'Fraunces',Georgia,'Times New Roman',serif;
   --hand:'Inter',system-ui,sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  /* tokens que mudam com o tom (claro/escuro) */
   --fg:#3d2311; --muted:#695342; --card:#fffdf7; --line:#e0d5c0; --accent:var(--amber); --track:#f1e2bd; --hatch:#a8998a;
   color-scheme:light;
 }
@@ -52,7 +50,6 @@ p{margin:0}
 .todo{border:1px dashed var(--amber);color:var(--amber);border-radius:6px;padding:0 5px;font-size:.92em}
 body.is-dark .todo{border-color:var(--sun);color:#f4dfa8}
 
-/* ---------- cabeçalho com abas ---------- */
 header.top{position:sticky;top:0;z-index:40;background:rgba(255,248,232,.94);backdrop-filter:blur(8px);border-bottom:1px solid #e0d5c0;transition:background-color .5s,border-color .5s}
 body.is-dark header.top{background:rgba(36,23,12,.92);border-color:#4a3624}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:62px}
@@ -71,7 +68,6 @@ body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
 @media (max-width:700px){.fullbtn{display:none}}
 .progress{position:fixed;top:0;left:0;height:3px;background:var(--sun);width:0;z-index:60}
 
-/* girassol do canto: gira devagar e acompanha o scroll */
 #corner{position:fixed;right:18px;bottom:18px;width:66px;height:66px;z-index:45;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
 #corner svg{width:100%;height:100%;display:block}
 @media (max-width:600px){#corner{width:48px;height:48px;right:10px;bottom:10px}}
@@ -80,13 +76,11 @@ body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
 .spin.rev{animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- páginas (abas) ---------- */
 .page[hidden]{display:none}
 .chap{padding:clamp(56px,9vh,110px) 0;min-height:88vh;scroll-margin-top:62px}
 .chap.short{min-height:0}
 .next{margin-top:clamp(26px,4vh,44px);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 
-/* início */
 .hero{position:relative;overflow:hidden;min-height:calc(100vh - 62px);display:flex;align-items:center;background:radial-gradient(70% 60% at 82% 18%,rgba(232,168,56,.35) 0%,rgba(232,168,56,0) 70%),linear-gradient(180deg,#fff8e8 0%,var(--paper) 100%)}
 .hero .wrap{position:relative;z-index:2;width:100%}
 .warn{display:flex;gap:12px;max-width:620px;font-size:15px;border:1px solid #e0d5c0;background:rgba(255,253,248,.85);border-radius:12px;padding:12px 16px;margin-bottom:clamp(24px,5vh,52px)}
@@ -106,7 +100,6 @@ body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
 .door b{font-family:var(--display);font-size:24px}
 .door span{color:var(--muted);font-size:15.5px}
 
-/* palpites */
 .guesses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(22px,3vh,38px)}
 @media (max-width:1000px){.guesses{grid-template-columns:1fr}}
 .guess{display:flex;flex-direction:column;gap:14px}
@@ -124,7 +117,6 @@ body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
 .rv-row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .reveal p{font-size:15px}
 
-/* vídeo + jardim */
 .cinema{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,2.4vw,40px);margin-top:clamp(22px,3.5vh,40px);align-items:start}
 @media (max-width:1000px){.cinema{grid-template-columns:1fr}}
 .player{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#16130F;box-shadow:0 30px 70px -30px rgba(154,91,0,.55)}
@@ -162,7 +154,6 @@ body.is-dark .helpchip{color:#e9b10d;border-color:#e9b10d}
 .tip strong{display:block;font-size:15px}
 .tip.on{opacity:1}
 
-/* mapa */
 .controls{display:flex;flex-wrap:wrap;gap:14px 26px;margin:clamp(18px,3vh,30px) 0 16px}
 .ctl{display:grid;gap:6px}
 .ctl-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -220,7 +211,6 @@ path.outline{fill:none;stroke:#3d2311;stroke-width:1.8;pointer-events:none}
 .split .box b{display:block;font-size:15px;margin-bottom:4px}
 .split .arrow{font-size:22px;color:var(--wine)}
 
-/* gráficos */
 .grid line{stroke:var(--line)}
 .axis text{fill:var(--muted);font-size:12.5px;font-family:var(--body)}
 .lbl{fill:var(--fg);font-size:12.5px;font-family:var(--body);font-variant-numeric:tabular-nums}
@@ -251,7 +241,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .evbtns button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#fff}
 .evtext{font-size:16px;min-height:3em;margin-top:10px}
 
-/* o que os dados não mostram (tom escuro) */
 .void-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);margin-top:clamp(22px,3vh,36px)}
 @media (max-width:1000px){.void-grid{grid-template-columns:1fr}}
 .gaps{display:grid;gap:9px}
@@ -265,7 +254,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .void-cards .card p{font-size:15.5px}
 .big-quiet{font-family:var(--display);font-style:italic;font-size:clamp(26px,2.6vw,42px);max-width:30ch;line-height:1.2;margin-top:clamp(24px,4vh,40px)}
 
-/* sombra: quem a ficha quase não enxerga */
 .q-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,36px);margin-top:clamp(22px,3vh,36px)}
 @media (max-width:1000px){.q-grid{grid-template-columns:1fr;max-width:620px}}
 .q-painel{display:flex;flex-direction:column;gap:10px}
@@ -286,7 +274,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .q-fontes a{color:inherit}
 @media (prefers-reduced-motion: reduce){.q-flor .seed{transition:none}.q-flor:not(.on) .seed{opacity:1}}
 
-/* apoio */
 .a-agora{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:clamp(16px,2vw,26px);display:grid;gap:12px}
 .a-agora-t{font-family:var(--display);font-size:clamp(22px,2vw,30px);margin:0;line-height:1.2}
 .a-agora-b,.a-btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -327,7 +314,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .a-caps-l a{color:inherit;font-weight:700}
 @media (prefers-reduced-motion: reduce){.a-enc .seta{transition:none}.a-enc .depois{opacity:1;transition:none}}
 
-/* raízes */
 .r-legenda{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);margin-top:14px}
 .r-legenda span{display:flex;align-items:center;gap:8px}
 .r-legenda i{display:inline-block;width:30px;height:0;border-top:4px solid #7a5230}
@@ -368,7 +354,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 }
 @media (prefers-reduced-motion: reduce){.r-no{opacity:1;transform:none;transition:none}.r-cresce{transform:none}}
 
-/* equipe */
 .e-pessoas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);margin-top:clamp(24px,4vh,40px)}
 @media (max-width:900px){.e-pessoas{grid-template-columns:1fr;max-width:520px;gap:44px}}
 .e-pessoa{display:grid;gap:8px;align-content:start}
@@ -397,13 +382,11 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .e-slide img{display:block;width:100%;height:clamp(300px,52vh,480px);object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#efe6d4}
 .e-slide figcaption{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.45}
 
-/* amanhecer */
 .dawn{background:radial-gradient(80% 60% at 50% 0%,rgba(232,168,56,.28) 0%,rgba(232,168,56,0) 70%)}
 .todo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:16px}
 .todo-list li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
 .todo-list .petal{width:22px;height:22px;margin-top:2px}
 
-/* comparações */
 .cmp-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:end}
 @media (max-width:900px){.cmp-intro{grid-template-columns:1fr}}
 .cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(24px,4vh,40px)}
@@ -416,7 +399,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .todo-cmp li{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:15.5px}
 .todo-cmp b{display:block}
 
-/* princípios */
 .pr-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(16px,2vw,30px);margin-top:clamp(22px,3vh,34px);align-items:start}
 @media (max-width:900px){.pr-layout{grid-template-columns:1fr}}
 .pr-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -460,7 +442,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .checklist li{display:grid;grid-template-columns:22px 1fr;gap:10px}
 .checklist li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);margin-top:7px}
 
-/* apoio, equipe */
 .help-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(22px,3vh,34px)}
 @media (max-width:900px){.help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .help-grid .card b{display:block;font-family:var(--display);font-size:48px;color:var(--amber);line-height:1}
@@ -479,7 +460,6 @@ figcaption,.cap{font-size:14.5px;color:var(--muted);margin-top:10px}
 .credits ul{margin:8px 0 0;padding-left:18px;font-size:15px;display:grid;gap:6px}
 footer{padding:28px 0 90px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 
-/* ---------- aba A base ---------- */
 .b-frase{font-family:var(--display);font-style:italic;font-size:clamp(24px,2.4vw,38px);line-height:1.2;max-width:28ch;margin:clamp(26px,4vh,44px) 0 0}
 .b-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .b-reveal.in{opacity:1;transform:none}
@@ -552,8 +532,6 @@ footer{padding:28px 0 90px;font-size:14px;color:var(--muted);border-top:1px soli
 @media (prefers-reduced-motion: reduce){.b-reveal{opacity:1;transform:none}.b-sel{opacity:1}}
 /* @@CSS:caminho-do-dado@@ */
 
-/* ================= Estilo do protótipo do grupo =================
-   Fraunces nos títulos, Inter no texto, fundo creme, réguas finas, poucos enfeites. */
 h1,h2{font-weight:500;letter-spacing:-.01em}
 h2{font-size:clamp(32px,3.8vw,56px);line-height:1.08}
 h3{font-family:var(--display);font-weight:600}
@@ -605,7 +583,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
 .vnote,.alert{background:#f6e9cc}
 .ev-dot.on{fill:var(--fg)}
 .c-negra{fill:#2F4A66} .sw.c-negra{background:#2F4A66}
-/* 7 princípios em acordeão */
 .pr-wrap{max-width:900px;margin:0 auto}
 .pr-acc{margin-top:clamp(26px,4vh,44px);border-top:1px solid var(--line)}
 .pr-item{border-bottom:1px solid var(--line)}
@@ -624,7 +601,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
 .pr-body .def{font-size:clamp(17px,1.25vw,20px);max-width:62ch}
 @media (max-width:640px){.pr-head{grid-template-columns:26px 40px minmax(0,1fr) 20px;gap:10px}.pr-focus{display:none}.pr-ico{width:36px;height:44px}.pr-body{padding-left:4px}}
 
-/* foto do bordado */
 .bordado{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
 @media (max-width:800px){.bordado{grid-template-columns:1fr}}
 .bordado img{width:100%;height:auto;display:block;background:#fffdf7;padding:10px 10px 34px;box-shadow:0 14px 26px -16px rgba(60,40,10,.5);transform:rotate(-1.2deg)}
@@ -671,7 +647,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
 </header>
 
 <main>
-<!-- ============ INÍCIO ============ -->
 <div class="page" id="p-inicio" data-tone-page="0">
   <section class="hero chap" data-tone="0">
     <div id="hero-field" aria-hidden="true"></div>
@@ -692,7 +667,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ A BASE DE DADOS ============ -->
 <div class="page" id="p-base" hidden>
   <section class="chap" data-tone="0" id="b-origem">
     <div class="wrap">
@@ -815,7 +789,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ LUZ: O QUE OS DADOS MOSTRAM ============ -->
 <div class="page" id="p-luz" hidden>
   <section class="chap" data-tone="0" id="h-jardim">
     <div class="wrap">
@@ -902,7 +875,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
 
 </div>
 
-<!-- ============ SOMBRA: O QUE OS DADOS NÃO MOSTRAM ============ -->
 <div class="page" id="p-sombra" hidden>
   <section class="chap" data-tone="1" id="h-sombra">
     <div class="wrap">
@@ -979,7 +951,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ COMPARAÇÕES ============ -->
 <div class="page" id="p-comparacoes" hidden>
   <section class="chap short" data-tone="0">
     <div class="wrap">
@@ -993,7 +964,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ PRINCÍPIOS ============ -->
 <div class="page" id="p-principios" hidden>
   <section class="chap short" data-tone="0">
     <div class="wrap">
@@ -1041,7 +1011,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ RAÍZES ============ -->
 <div class="page" id="p-raizes" hidden>
   <section class="chap short" data-tone="0" id="r-topo">
     <div class="wrap">
@@ -1139,7 +1108,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ APOIO ============ -->
 <div class="page" id="p-apoio" hidden>
   <section class="chap short" data-tone="0" id="a-agora">
     <div class="wrap">
@@ -1239,7 +1207,6 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
   </section>
 </div>
 
-<!-- ============ EQUIPE E FONTES ============ -->
 <div class="page" id="p-equipe" hidden>
   <section class="chap short" data-tone="0">
     <div class="wrap">
@@ -1309,25 +1276,10 @@ body.is-dark .hand-arrow{stroke:var(--muted)}
 
 <!-- @@D3@@ -->
 <script>
-/* =====================================================================
-   DATA_CONFIG — edite aqui. Tudo o que a página mostra vem deste bloco.
-   ===================================================================== */
 const DATA_CONFIG = {
 
-  /* ---------- VÍDEO DOS GIRASSÓIS ----------
-     modo: 'auto'    -> tenta o .mp4 local e, se ele não estiver na pasta, usa o YouTube (recomendado).
-           'youtube' -> preencha youtubeId (o código depois de "v=" no link do YouTube).
-                        Ex.: https://www.youtube.com/watch?v=AbCdEf12345 -> youtubeId: 'AbCdEf12345'
-                        Pode deixar o vídeo como "Não listado" no YouTube.
-           'arquivo' -> coloque o .mp4 na MESMA pasta deste index.html e informe o nome em arquivo.
-                        É a opção mais segura no projetor: funciona sem internet.
-           'nenhum'  -> mostra um espaço reservado com instruções.
-     Atenção: no visualizador do claude.ai o YouTube embutido não carrega (iframes externos são
-     bloqueados). No GitHub Pages, Vercel ou abrindo o arquivo local, funciona. */
   video: {modo:'auto', youtubeId:'OEnffoy4wes', arquivo:'midia/girassois_sonificacao.mp4', legenda:'', poster:'', titulo:'Trazer à Luz · o jardim de 2017 a 2026', duracao:'1 min 51 s'},
-  /* modo 'auto': usa o .mp4 da mesma pasta, se existir; senão, cai para o YouTube. */
 
-  /* ---------- COMO VER E OUVIR A OBRA ([EDITAR] = depende de como o grupo fez a sonificação) ---------- */
   comoOuvir: [
     {ic:'≡', txt:'Cada canteiro é um ano, de 2017 a 2026.'},
     {ic:'✿', txt:'Cada girassol vale 10 notificações. Um broto marca o resto, quando sobram menos de 10.'},
@@ -1336,26 +1288,21 @@ const DATA_CONFIG = {
     {ic:'Σ', txt:'O contador no alto soma as notificações desde 2017, até 4.855. O canteiro de 2026 vai só até outubro.'}
   ],
 
-  /* ---------- PERÍODO E FILTROS DA PLANILHA ---------- */
   periodo: {texto:'Janeiro de 2017 a outubro de 2026', curto:'2017 – out/2026'},
   totalNotificacoes: 4855,
   totalComDistrito: 4839,
   atualizacaoPainel: '16/11/2026',
   extracao: '17/11/2026',
 
-  /* ---------- DISTRITOS (casos/inc: todas as idades; casos20/inc20: 20 anos ou mais) ---------- */
-  distritos: __DISTRITOS__,   // vem de mapa-campinas/dados/notificacoes_por_distrito.csv
+  distritos: __DISTRITOS__,
   paletaMapa: ['#FFF3B0','#FFE066','#FFC93C','#F5A800','#D98200','#9C5A00'],
 
-  /* ---------- SÉRIE MENSAL [ano, mês, notificações] (out/2026 incompleto) ---------- */
   mensal: __MENSAL__,
 
-  /* ---------- PERFIL ---------- */
   faixaEtaria: [['0–9',16],['10–14',290],['15–19',969],['20–29',1391],['30–39',917],['40–49',766],['50–59',341],['60–69',125],['70–79',29],['80+',10]],
-  racaPorAno: __RACA__,      // [ano, Branca, Negra, Amarela, Indígena, Ignorado]
+  racaPorAno: __RACA__,
   ignorado: [['Orientação sexual',1908],['Identidade de gênero',1868],['Violência de repetição',1837],['Motivação',1667],['Encaminhamento',1347],['Situação conjugal',1307],['Escolaridade',1133],['Raça/cor',176],['Local de ocorrência',156]],
   identidade: {mulherTrans:66, homemTrans:13},
-  // Sombra · quem a ficha quase não enxerga (planilha de 16/11/2026). Tipos: d = destaque, d2 = segundo destaque, r = registrado, ign = ignorado, na = não se aplica, resto = não separado pelo painel
   quemFicha: {
     identidade: [['Mulher trans',66,'d'],['Homem trans',13,'d2'],['Ignorado',1868,'ign'],['Não se aplica',2908,'na']],
     orientacao: [['Homossexual (gay/lésbica)',114,'d'],['Bissexual',73,'d2'],['Heterossexual',2420,'r'],['Ignorado',1908,'ign'],['Não se aplica',340,'na']],
@@ -1363,7 +1310,6 @@ const DATA_CONFIG = {
   },
   unidadeNotificadora: [['Hospitais',4354],['Centros de saúde',310],['Assistência social',131],['Educação',45],['Outros',15]],
 
-  /* ---------- MARCOS DA LINHA DO TEMPO ---------- */
   marcos: [
     {data:[2020,3], titulo:'Pandemia', texto:'Em março de 2020 começa o isolamento da covid-19, e as notificações caem com o acesso restrito aos serviços.'},
     {data:[2023,1], titulo:'Capacitação da rede', texto:'O DEVISA capacitou 288 profissionais em 2023 e 255 em 2024 para identificar e notificar violências. Parte do crescimento das notificações vem de a rede notificar mais.'},
@@ -1371,31 +1317,23 @@ const DATA_CONFIG = {
     {data:[2024,6], titulo:'Escolas notificando', texto:'No conjunto das violências, a Secretaria de Educação passou de 5 notificações em 2019 para 85 em 2024 (17 vezes mais): a escola começou a enxergar e registrar.'}
   ],
 
-  /* ---------- BOLETIM SISNOV Nº 18 (todas as violências, residentes, 2019–2024) ---------- */
   boletim: {
     total20192024:15452, tentativas:3791, tentativas2019:291, tentativas2024:1121, tentMulheres:2677, tentHomens:1114,
-    idadeCampinas:{'10–19':25.1,'20–59':71.1}, idadeBrasil:{'10–19':26.1,'20–59':70.1},   // Brasil: Boletim Epidemiológico nº 33 do MS (2010–2019), citado no boletim
+    idadeCampinas:{'10–19':25.1,'20–59':71.1}, idadeBrasil:{'10–19':26.1,'20–59':70.1},
     marioGattiPct:42.8
   },
 
-  /* ---------- POPULAÇÃO ---------- */
   censo2022: {negraPct:39.3, brancaPct:59.5, fonte:'IBGE, Censo 2022 (pardos 30,1% + pretos 9,2%)'},
-  negraAPS: {Noroeste:42.8, Sudoeste:38.3, Sul:37.4, Leste:21.0},   // % da população cadastrada na APS que se declara negra, por distrito (Boletim nº 1 SPN/DEVISA, 2024)
+  negraAPS: {Noroeste:42.8, Sudoeste:38.3, Sul:37.4, Leste:21.0},
 
-  /* ---------- EQUIPE E DISCIPLINA ---------- */
   equipe: ['Cristina Oliveira Romanin','Letízia Manuella Serqueira Eugênio','Rogério Matheus Gomes Moura'],
   disciplina: ['MO810 · Feminismo de Dados','Profa. Sandra Avila','Instituto de Computação, UNICAMP','Segundo semestre de 2026'],
 
-  /* ---------- CANAIS DE AJUDA ---------- */
   ajuda: [['188','CVV · apoio emocional, 24 h, ligação gratuita · cvv.org.br'],['192','SAMU · emergência'],['180','Central de Atendimento à Mulher'],['100','Disque Direitos Humanos']],
 
-  /* ---------- APOIO (planilha de 16/11/2026) ---------- */
-  // Encaminhamento após a violência: múltipla escolha, base = total de notificações
   encaminhamento: [['Rede da Saúde',3355],['Ignorado',1347],['Conselho Tutelar',411],['Rede da Assistência Social',304],['Delegacia de Atendimento à Mulher',79],['Rede de Atendimento à Mulher',75],['Rede de Educação',48],
     ['Outras delegacias',31],['Defensoria Pública',28],['Ministério Público',18],['Justiça da Infância e da Juventude',14],['Conselho do Idoso',9],['Delegacia de Atendimento ao Idoso',5],['Centro de Referência dos Direitos Humanos',4],['Delegacia Especializada de Proteção à Criança e ao Adolescente',4]],
-  // Unidade notificadora (grupos do painel)
   unidadesPainel: [['Hospital',4354],['Centros de saúde',310],['Assistência social',131],['Educação',45],['CAISM Unicamp',8],['CTUT/Leste',5],['Notificação de outro município',2]],
-  // 15 CAPS de Campinas no CNES (consultado em 30/11/2026): [grupo, nome, endereço, bairro, telefones]
   caps: [
     ['Adultos (CAPS III, 24 horas)','CAPS III Leste · Esperança','Av. Almeida Garret, 1007','Parque Taquaral','(19) 3243-7782'],
     ['Adultos (CAPS III, 24 horas)','CAPS III Noroeste · Integração','Rua Silvio Carvalhaes, 1569','Jardim Anchieta','(19) 3397-9945'],
@@ -1416,7 +1354,6 @@ const DATA_CONFIG = {
 };
 </script>
 <script>
-/* Geometria dos distritos (km, projeção plana). Limite externo: IBGE; divisas: digitalizadas do mapa da SMS. */
 const GEO = __GEO__;
 </script>
 <script>
@@ -1438,7 +1375,6 @@ const tipOn = (tip, host, ev, title, body) => {
   tip.style.left = Math.max(0,x) + 'px'; tip.style.top = Math.max(0,y) + 'px';
 };
 
-/* ---------- girassol ---------- */
 function sunflower(g, cx, baseY, topY, r, o){
   o = Object.assign({partial:false, petals:18, petal:'#e9b10d', center:'#623c1f', stem:'#50722a', spin:false, spinCls:'spin'}, o||{});
   const s = g.append('g'), stemH = baseY - topY;
@@ -1455,7 +1391,6 @@ function sunflower(g, cx, baseY, topY, r, o){
   return s;
 }
 (function(){ const b = document.getElementById('brand'); const s = d3.create('svg').attr('viewBox','-16 -16 32 40').attr('aria-hidden','true'); s.append('line').attr('x1',0).attr('x2',0).attr('y1',6).attr('y2',24).attr('stroke','#50722a').attr('stroke-width',2.4); s.append('path').attr('d','M0,16 q-7,-5 -11,-1 q5,4 11,1').attr('fill','#50722a'); sunflower(s.append('g'),0,0,0,11,{petals:14}); b.prepend(s.node()); })();
-// girassol do canto
 (function(){
   const svg = d3.select('#corner').append('svg').attr('viewBox','-50 -50 100 100');
   const g = svg.append('g').attr('id','corner-rot');
@@ -1464,9 +1399,7 @@ function sunflower(g, cx, baseY, topY, r, o){
 const anual = d3.rollups(C.mensal, v => d3.sum(v, d => d[2]), d => d[0]).map(([y,n]) => ({y,n}));
 const ultimoAno = anual[anual.length-1].y;
 
-/* ---------- abas (páginas) ---------- */
 const TABS = ['inicio','base','luz','sombra','comparacoes','principios','raizes','equipe','apoio'];
-/* ordem da apresentação (setas ← →); a aba Apoio fica fora e abre pelo botão Apoio, no topo */
 const SEQ = ['inicio','base','luz','sombra','comparacoes','principios','raizes','equipe'];
 let curTab = 'inicio';
 function showTab(id, push){
@@ -1486,7 +1419,6 @@ document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click'
 }));
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(TABS.includes(h) && h !== curTab) showTab(h, false); });
 
-/* ---------- tom do fundo: degradê claro → escuro → claro conforme o scroll ---------- */
 const mixBg = d3.interpolateRgb(PAPER, NIGHT);
 function chapsOf(){ return Array.from(document.querySelectorAll('#p-' + curTab + ' .chap')); }
 function toneAt(){
@@ -1499,7 +1431,6 @@ function toneAt(){
   }
   return pts[pts.length-1].t;
 }
-// Ao abrir a Sombra, o fundo começa claro e escurece sozinho em 1,6 s (anoitecer)
 let anoitecer = 0;
 const ANOITECER_MS = 1600;
 function iniciarAnoitecer(){
@@ -1520,7 +1451,6 @@ function onScroll(){
 }
 window.addEventListener('scroll', onScroll, {passive:true});
 
-/* teclado: ←/→ troca de aba; ↑/↓ capítulo anterior/seguinte */
 document.addEventListener('keydown', e => {
   const t = e.target; if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
@@ -1544,7 +1474,6 @@ document.getElementById('btn-full').addEventListener('click', async () => {
   catch(err){ document.getElementById('btn-full').textContent = 'Use F11'; }
 });
 
-/* ---------- assinatura ---------- */
 document.getElementById('assinatura').textContent = 'Cristina, Letízia e Rogério';
 function handNote(svg, x, y, tx, ty, text, anchor){
   const mx = (x + tx)/2 + (ty - y)*0.08, my = (y + ty)/2 - (tx - x)*0.06;
@@ -1554,7 +1483,6 @@ function handNote(svg, x, y, tx, ty, text, anchor){
   svg.append('text').attr('class','hand').attr('x',tx).attr('y',ty + (ty < y ? -4 : 18)).attr('text-anchor',anchor || 'middle').text(text);
 }
 
-/* ---------- início ---------- */
 function drawHero(){
   const host = document.getElementById('hero-field'); const w = host.clientWidth, h = host.clientHeight; if(!w || !h) return;
   const svg = d3.select(host).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('preserveAspectRatio','xMaxYMax meet');
@@ -1577,7 +1505,7 @@ function drawHero(){
     ['principios','Os 7 Princípios','Como o Feminismo de Dados muda as perguntas que fazemos ao SISNOV.'],
     ['raizes','Raízes','O caminho até aqui: os temas e as ideias que deixamos para trás e quem nos ajudou.']
   ];
-  const box = document.getElementById('doors');   // 3 por linha no computador, 1 no celular (CSS .doors)
+  const box = document.getElementById('doors');
   DOORS.forEach(([id,t,s],i) => {
     const a = el('a','card door'); a.href = '#' + id; a.addEventListener('click', e => { e.preventDefault(); showTab(id); });
     const ic = d3.select(a).append('svg').attr('class','ico').attr('viewBox','-30 -30 60 60').attr('aria-hidden','true');
@@ -1586,7 +1514,6 @@ function drawHero(){
   });
 })();
 
-/* ---------- vídeo e jardim ---------- */
 (function(){
   const v = C.video, box = document.getElementById('player');
   document.getElementById('video-title').textContent = v.titulo + (v.duracao ? ' · ' + v.duracao : '');
@@ -1660,7 +1587,6 @@ function drawGarden(){
 }
 document.getElementById('btn-plant').addEventListener('click', () => { plantAnim = true; drawGarden(); });
 
-/* ---------- mapa ---------- */
 const D = C.distritos, interp = d3.interpolateRgbBasis(C.paletaMapa);
 const st = {metric:'inc', idade:'todas', sel:null};
 const val = d => st.idade === 'todas' ? (st.metric === 'inc' ? d.inc : d.casos) : (st.metric === 'inc' ? d.inc20 : d.casos20);
@@ -1753,7 +1679,6 @@ function renderMap(){
 }
 document.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => { st.metric = b.dataset.metric; document.querySelectorAll('[data-metric]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMap(); }));
 
-/* ---------- série mensal ---------- */
 const mensal = C.mensal.map(([y,m,n]) => ({date:new Date(y,m-1,1), y, m, n}));
 let evSel = 0;
 const evbtns = document.getElementById('evbtns');
@@ -1798,7 +1723,6 @@ function drawMes(){
   document.getElementById('evtext').textContent = C.marcos[evSel].texto;
 }
 
-/* ---------- faixa etária e raça ---------- */
 const chartIdade = document.getElementById('chart-idade');
 function drawIdade(){
   const w = chartIdade.clientWidth; if(!w) return;
@@ -1816,7 +1740,6 @@ function drawIdade(){
   svg.append('path').attr('d',`M${x0},${by+9}V${by}H${x1}V${by+9}`).attr('fill','none').attr('stroke','var(--muted)');
   svg.append('text').attr('class','lbl').attr('x',x0).attr('y',by-6).attr('font-weight',700).text(`Menores de 20: ${NF.format(sm)} (${P1(sm/tot)})`);
 }
-/* uma em cada quatro: três girassóis adultos e um menor, destacado */
 (function(){
   const svg = d3.select('#meninas-flores');
   [[38,0],[100,0],[162,0],[224,1]].forEach(([x,jovem]) => {
@@ -1828,7 +1751,6 @@ function drawIdade(){
 })();
 const tt = r => d3.sum(r.slice(1));
 
-/* ---------- raízes ---------- */
 (function(){
   const g = d3.select('#r-flor-g');
   if(!g.empty()){
@@ -1852,7 +1774,6 @@ const tt = r => d3.sum(r.slice(1));
   window.__crescerRaiz = crescer;
 })();
 
-/* ---------- apoio ---------- */
 const telHref = s => 'tel:' + s.replace(/\D/g,'').replace(/^(\d{2})/, '+55$1');
 function linkEl(txt, href, ext){ const a = el('a', null, txt); a.href = href; if(ext){ a.target = '_blank'; a.rel = 'noopener'; } return a; }
 (function(){
@@ -1929,7 +1850,6 @@ function drawEncaminhamento(){
     if(d.outros) svg.append('title').text(resto.map(([k,n]) => `${k}: ${n}`).join('\n'));
   });
   svg.append('text').attr('class','depois lbl m').attr('x', xFim + (estreito ? 24 : 32)).attr('y', 4).attr('text-anchor','middle').text('chegou?');
-  // girassol de origem, por cima das linhas
   const fg = svg.append('g').attr('transform', `translate(${x0},${yc})`).attr('aria-hidden','true');
   for(let i = 0; i < 14; i++) fg.append('ellipse').attr('cx',0).attr('cy',-19).attr('rx',6).attr('ry',12).attr('transform',`rotate(${i*360/14})`).attr('fill','#e9b10d');
   fg.append('circle').attr('r',13).attr('fill','#5a3a1c');
@@ -1940,12 +1860,10 @@ function drawEncaminhamento(){
   }
 }
 
-/* ---------- sombra: quem a ficha quase não enxerga ---------- */
 (function(){
   document.querySelectorAll('#s-quem [data-total]').forEach(s => s.textContent = NF.format(C.totalNotificacoes));
   const COR = {d:'#e9b10d', d2:'#e07a2e', r:'#b9a88f', ign:'none', na:'none', resto:'#6b5440'};
   const BORDA = {d:'none', d2:'none', r:'none', ign:'#9c8c78', na:'#b9a88f', resto:'none'};
-  // 100 sementes por maior resto; categoria com menos de 0,5% vira uma fração de semente (em quartos), e o resto dessa semente fica vazio
   function sementes(cats){
     const tot = d3.sum(cats, c => c[1]);
     const q = cats.map(c => ({nome:c[0], n:c[1], tipo:c[2], ex:c[1] / tot * 100}));
@@ -1961,14 +1879,12 @@ function drawEncaminhamento(){
     const pat = defs.append('pattern').attr('id','q-hach-' + id).attr('width',3).attr('height',3).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)');
     pat.append('rect').attr('width',3).attr('height',3).attr('fill','#4a3624');
     pat.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',3).attr('stroke','#9c8c78').attr('stroke-width',1.4);
-    // pétalas apagadas em volta
     const pg = svg.append('g').attr('aria-hidden','true');
     for(let i = 0; i < 22; i++){
       pg.append('ellipse').attr('cx',0).attr('cy',-86).attr('rx',9).attr('ry',20).attr('transform',`rotate(${i * 360 / 22})`)
         .attr('fill','rgba(233,177,13,.16)').attr('stroke','rgba(233,177,13,.35)').attr('stroke-width',.8);
     }
     svg.append('circle').attr('r',67).attr('fill','#2e1d0f');
-    // espiral de Vogel: do centro para fora, primeiro quem a ficha registrou
     const lista = []; cats.forEach(c => { for(let i = 0; i < c.k; i++) lista.push(c); });
     const G = Math.PI * (3 - Math.sqrt(5));
     const sg = svg.append('g');
@@ -1976,7 +1892,6 @@ function drawEncaminhamento(){
       const r = 6.2 * Math.sqrt(i + .5), a = i * G;
       const x = r * Math.cos(a), y = r * Math.sin(a);
       if(c.frac && c.frac < 1){
-        // semente parcial: contorno vazio e só a fração pintada, como uma fatia
         const fg = sg.append('g').attr('class','seed').attr('transform', `translate(${x},${y})`).style('transition-delay', (i * 12) + 'ms');
         fg.append('circle').attr('r', 3.1).attr('fill','none').attr('stroke', BORDA.na).attr('stroke-width', 1);
         fg.append('path').attr('d', d3.arc()({innerRadius:0, outerRadius:3.1, startAngle:0, endAngle:2 * Math.PI * c.frac})).attr('fill', COR[c.tipo]);
@@ -2007,17 +1922,14 @@ function drawEncaminhamento(){
   const kDef = Math.round(Q.deficienciaPct * 100);
   flor('deficiencia', [{nome:'Com deficiência e/ou transtorno', n:Math.round(Q.deficienciaPct * C.totalNotificacoes), tipo:'d', k:kDef},
                        {nome:'Sem registro de deficiência ou transtorno (não ou ignorado)', n:null, tipo:'resto', k:100 - kDef}], 'Deficiência ou transtorno');
-  // o painel só dá a porcentagem: a contagem da legenda é aproximada
   const ld = document.querySelector('#q-leg-deficiencia li');
   if(ld) ld.lastChild.textContent = `Com deficiência e/ou transtorno · 27,27% · ${kDef} sementes`;
   const fracoes = ident.concat(ori).filter(c => c.frac && c.frac < 1);
   document.getElementById('q-nota').textContent = `Cada semente vale cerca de 1% das notificações (perto de ${NF.format(Math.round(C.totalNotificacoes / 100))}). As sementes de quem a ficha registrou ficam no centro, e as de “ignorado” (hachuradas) e “não se aplica” (vazias) ficam na borda.` +
     fracoes.map(c => ` ${c.nome} (${NF.format(c.n)}, ${P1(c.n / C.totalNotificacoes)}) vale menos de 1%, então aparece como ${({.25:'¼', .5:'½', .75:'¾'}[c.frac])} de semente, a fração mais próxima.`).join('') +
     ' Na deficiência ou transtorno, o painel só informa a porcentagem, sem dizer sobre qual total ela foi calculada, e não separa “não” de “ignorado”.';
-  // animação das sementes quando o girassol entra na tela
   const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }), {threshold:.35});
   document.querySelectorAll('.q-flor').forEach(s => io.observe(s));
-  // botões que abrem a parte correspondente no girassol dos determinantes
   document.querySelectorAll('#s-quem .q-dss').forEach(b => b.addEventListener('click', () => {
     const alvo = document.getElementById('s-dss');
     if(alvo) window.scrollTo({top: alvo.getBoundingClientRect().top + window.scrollY - 62, behavior:'smooth'});
@@ -2026,7 +1938,6 @@ function drawEncaminhamento(){
   }));
 })();
 
-/* ---------- sombra: o que os dados não mostram ---------- */
 (function(){
   document.getElementById('void-title').textContent = `Parcela "ignorado" nas ${NF.format(C.totalNotificacoes)} notificações`;
   const gw = document.getElementById('gaps');
@@ -2052,7 +1963,6 @@ function drawEncaminhamento(){
 })();
 
 
-/* ---------- aba A base ---------- */
 const BASE_NOS = [
   `A <b>Ficha de Notificação Individual de Violência Interpessoal/Autoprovocada</b> segue o padrão nacional do Sinan (Sistema de Informação de Agravos de Notificação). Campinas usa uma versão própria, a ficha Sisnov/Sinan. Desde 2014, com a <a href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2014/prt1271_06_06_2014.html" target="_blank" rel="noopener">Portaria GM/MS nº 1.271</a>, a tentativa de suicídio é de notificação obrigatória e imediata, em até 24 horas, para que a pessoa seja encaminhada o quanto antes aos serviços de saúde mental. <a href="girassol-dss/ficha_sisnov_sinan2015.pdf" target="_blank" rel="noopener">Ver a ficha (PDF) ↗</a>`,
   `Em Campinas, as notificações são reunidas no <b>Sisnov</b> (Sistema de Notificação de Violências), um sistema intersetorial: ele recebe registros da saúde, da educação, da assistência social e de outros setores. A vigilância em saúde confere e consolida os registros.`,
@@ -2063,16 +1973,13 @@ const BASE_NOS = [
   function mostra(i){ nos.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.no === i))); det.innerHTML = '<p>' + BASE_NOS[i] + '</p>'; }
   nos.forEach(b => b.addEventListener('click', () => mostra(+b.dataset.no)));
   mostra(0);
-  // prints: aparecem se o arquivo existir na pasta midia/prints; senão, fica o espaço reservado
   document.querySelectorAll('#p-base .b-print').forEach(f => {
     const im = new Image(); im.alt = f.dataset.alt;
     im.onload = () => { const lk = el('a'); lk.href = f.dataset.src; lk.target = '_blank'; lk.rel = 'noopener'; lk.title = 'Abrir o print em tamanho grande'; lk.append(im); f.replaceChildren(lk); if(f.dataset.legenda) f.append(el('figcaption', null, f.dataset.legenda)); };
     im.onerror = () => { f.replaceChildren(el('div','b-falta','Espaço para o print: ' + f.dataset.alt.toLowerCase() + ' (' + f.dataset.src + ')')); };
     im.src = f.dataset.src;
   });
-  // filtros um a um
   document.querySelectorAll('#p-base .b-sel').forEach((x,i) => { x.style.transitionDelay = (0.15 + i*0.18) + 's'; });
-  // revelar ao rolar
   const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let contou = false;
   function conta(){
@@ -2089,7 +1996,6 @@ const BASE_NOS = [
   }), {threshold:.18});
   document.querySelectorAll('#p-base .b-reveal').forEach(x => io.observe(x));
 })();
-/* uma casa decimal, com 5 exato arredondado para o par (ABNT NBR 5891), como nos READMEs */
 function fmtMedia(v){ const x = v*10, f = Math.floor(x), r = Math.abs(x - f - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); return NF1.format(r/10); }
 function drawMedia(){
   const host = document.getElementById('chart-media'); const w = host.clientWidth; if(!w) return;
@@ -2112,7 +2018,6 @@ function drawMedia(){
     .attr('font-size', w < 520 ? 11 : 13).attr('fill', '#695342').text(d => (w < 520 ? "'" + String(d.y).slice(2) : d.y) + (d.parcial ? '*' : ''));
 }
 
-/* ---------- comparações ---------- */
 const CMP = [];
 function cmpCard(k, title, drawFn, takeaway, src){
   const c = el('figure','card cmp'); c.append(el('span','k',k), el('h3',null,title));
@@ -2120,7 +2025,6 @@ function cmpCard(k, title, drawFn, takeaway, src){
   const tk = el('p','takeaway', takeaway); const sr = el('p','src', src); c.append(tk, sr);
   document.getElementById('cmp-grid').append(c); CMP.push(() => drawFn(ch));
 }
-// 1. população × notificações por distrito
 const popD = D.map(d => ({nome:d.nome, pop: d.casos / d.inc * 1e5, casos:d.casos}));
 const popT = d3.sum(popD, d => d.pop), casT = d3.sum(popD, d => d.casos);
 popD.forEach(d => { d.pp = d.pop/popT; d.pc = d.casos/casT; });
@@ -2140,7 +2044,6 @@ cmpCard('Distritos', 'Parte da população × parte das notificações', ch => {
     const right = d.pc > d.pp; svg.append('text').attr('class','lbl').attr('x', x(Math.max(d.pc,d.pp)) + 10).attr('y',yy+4).text(`${P1(d.pp)} → ${P1(d.pc)}`);
   });
 }, 'O Sul tem 16,2% da população e 25,3% das notificações; o Suleste, 16,3% da população e só 8,7% das notificações. A diferença pode ser de risco, de acesso aos serviços ou de cobertura da rede.', 'População derivada do denominador do painel (casos ÷ incidência). Planilha, 2017–out/2026, todas as idades.');
-// 2. raça: notificações × Censo
 cmpCard('Raça/cor', 'Mulheres negras nas notificações × pessoas negras na cidade', ch => {
   const w = ch.clientWidth; if(!w) return; const data = C.racaPorAno.map(r => ({y:r[0], p:r[2]/(tt(r)-r[5])}));
   const h = 240, m = {t:20, r:92, b:26, l:38};
@@ -2156,14 +2059,12 @@ cmpCard('Raça/cor', 'Mulheres negras nas notificações × pessoas negras na ci
   data.forEach(d => svg.append('circle').attr('cx',x(d.y)).attr('cy',y(d.p)).attr('r',4).attr('fill','#2F4A66'));
   const l = data.find(d => d.y === 2024); svg.append('text').attr('class','lbl').attr('font-weight',700).attr('x',x(l.y)).attr('y',y(l.p)-10).attr('text-anchor','middle').text(P1(l.p));
 }, 'Entre as notificações com raça informada, a parcela de mulheres negras ficou abaixo da parcela de pessoas negras na cidade até 2022 (exceto em 2020) e acima dela de 2023 a 2025, com pico de 47,7% em 2024. Nos distritos com mais população negra (Noroeste, Sudoeste e Sul), a incidência também é maior que no Leste, o de menor população negra.', 'Censo 2022 (IBGE): população total, ambos os sexos. População negra por distrito: Boletim nº 1 SPN/DEVISA (APS). Comparação exata exigiria a população feminina por raça e distrito.');
-// 3. menores de 20 por distrito
 cmpCard('Idade', 'Quanto cada distrito perde num recorte só de adultas', ch => {
   const w = ch.clientWidth; if(!w) return; const rows = D.map(d => ({nome:d.nome, p:(d.casos-d.casos20)/d.casos, n:d.casos-d.casos20})).sort((a,b) => b.p-a.p);
   const rowH = 32, m = {t:4, r:96, b:4, l:84}, h = m.t + rows.length*rowH + m.b, x = d3.scaleLinear().domain([0,.35]).range([m.l, w-m.r]);
   const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
   rows.forEach((d,i) => { const yy = m.t + i*rowH; svg.append('text').attr('class','lbl').attr('x',m.l-10).attr('y',yy+rowH/2+4).attr('text-anchor','end').attr('font-weight',700).text(d.nome); svg.append('rect').attr('class','bar' + (i === 0 ? ' hl' : '')).attr('x',m.l).attr('y',yy+6).attr('width',x(d.p)-m.l).attr('height',rowH-12).attr('rx',3); svg.append('text').attr('class','lbl').attr('x',x(d.p)+6).attr('y',yy+rowH/2+4).text(`${P1(d.p)} (${NF.format(d.n)})`); });
 }, 'No Noroeste, quase um terço das notificações (31,7%) é de menores de 20 anos; no Suleste, 19,8%. Excluir adolescentes muda mais o retrato de uns distritos do que de outros.', 'Diferença entre a planilha (todas as idades) e a captura do painel com 20 a 80+ anos.');
-// 4. antes, durante e depois da pandemia
 cmpCard('Tempo', 'Média de notificações por mês', ch => {
   const w = ch.clientWidth; if(!w) return; const avg = ys => d3.mean(mensal.filter(d => ys.includes(d.y)), d => d.n);
   const data = [['2017–2019', avg([2017,2018,2019])],['2020', avg([2020])],['2021–2025', avg([2021,2022,2023,2024,2025])]];
@@ -2171,7 +2072,6 @@ cmpCard('Tempo', 'Média de notificações por mês', ch => {
   const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
   data.forEach((d,i) => { svg.append('rect').attr('class','bar' + (i === 1 ? ' alt' : '')).attr('x',x(d[0])).attr('y',y(d[1])).attr('width',x.bandwidth()).attr('height',h-m.b-y(d[1])).attr('rx',4); svg.append('text').attr('class','lbl').attr('font-weight',800).style('font-size','15px').attr('x',x(d[0])+x.bandwidth()/2).attr('y',y(d[1])-8).attr('text-anchor','middle').text(NF1.format(d[1])); svg.append('text').attr('class','lbl m').attr('x',x(d[0])+x.bandwidth()/2).attr('y',h-8).attr('text-anchor','middle').text(d[0]); });
 }, 'De 21,7 notificações por mês antes da pandemia para 51,7 depois dela: 2,4 vezes mais. O salto coincide com capacitações e com a expansão da rede notificadora.', 'Planilha, série mensal. 2026 fora da média por estar incompleto.');
-// 5. sazonalidade (setembro amarelo)
 cmpCard('Setembro Amarelo', 'Há mais notificações em setembro?', ch => {
   const w = ch.clientWidth; if(!w) return; const anos = d3.range(2017, 2026), tot = {}; anos.forEach(a => tot[a] = d3.sum(mensal.filter(d => d.y === a), d => d.n));
   const idx = d3.range(1,13).map(mo => ({mo, v: d3.mean(anos, a => { const r = mensal.find(d => d.y === a && d.m === mo); return r.n / (tot[a]/12); })}));
@@ -2181,14 +2081,12 @@ cmpCard('Setembro Amarelo', 'Há mais notificações em setembro?', ch => {
   svg.append('text').attr('class','lbl m').attr('x',m.l-4).attr('y',y(1)+4).attr('text-anchor','end').text('média');
   idx.forEach(d => { svg.append('rect').attr('class','bar' + (d.mo === 9 ? ' hl' : (d.v < 1 ? ' soft' : ''))).attr('x',x(d.mo)).attr('y',y(d.v)).attr('width',x.bandwidth()).attr('height',h-m.b-y(d.v)).attr('rx',2); svg.append('text').attr('class','lbl m').attr('x',x(d.mo)+x.bandwidth()/2).attr('y',h-8).attr('text-anchor','middle').style('font-size','11px').text(MESES[d.mo-1]); });
 }, 'Não. Setembro fica abaixo da média mensal (0,91); outubro (1,29) e dezembro (1,23) ficam acima. A campanha não aparece como pico de notificações, e o padrão pode refletir rotinas de registro, não só de sofrimento.', 'Índice = notificações do mês ÷ média mensal do ano, médio entre 2017 e 2025.');
-const DATASUS = __DATASUS__;   // vem de analises-datasus/resultados/*.json
-// 6. mulheres × homens (tentativa e óbito) e idade, Campinas × Brasil
+const DATASUS = __DATASUS__;
 const OBITO_F = DATASUS ? DATASUS.r02.perfil_sexo.find(d => d.index === 'Óbitos (SIM)').Campinas / 100 : null;
 cmpCard('Sexo e idade', 'Quem tenta e quem morre; a idade em Campinas e no Brasil', ch => {
   const w = ch.clientWidth; if(!w) return; const b = C.boletim, tot = b.tentMulheres + b.tentHomens;
   const duas = w > 560, colW = duas ? (w - 24) / 2 : w;
   const h = duas ? 250 : 470, svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove();
-  // esquerda: barras de 100% (mulheres × homens)
   const L = svg.append('g'), xs = d3.scaleLinear().domain([0,1]).range([0, colW]);
   L.append('text').attr('class','lbl').attr('font-weight',700).attr('x',0).attr('y',14).text('Parte de mulheres e de homens');
   const barra = (y, titulo, pf) => {
@@ -2200,7 +2098,6 @@ cmpCard('Sexo e idade', 'Quem tenta e quem morre; a idade em Campinas e no Brasi
   };
   barra(44, `Tentativas notificadas, 2019–2024 (${NF.format(tot)})`, b.tentMulheres/tot);
   if(OBITO_F != null) barra(140, 'Óbitos por suicídio, 2022–2024', OBITO_F);
-  // direita: idade das tentativas, Campinas × Brasil
   const R = svg.append('g').attr('transform', duas ? `translate(${colW + 24},0)` : 'translate(0,250)');
   R.append('text').attr('class','lbl').attr('font-weight',700).attr('x',0).attr('y',14).text('Idade das tentativas');
   [['Campinas','var(--wine)'],['Brasil','#a8998a']].forEach(([k,c],i) => { R.append('rect').attr('x',i*96).attr('y',26).attr('width',12).attr('height',12).attr('rx',2).attr('fill',c); R.append('text').attr('class','lbl m').attr('x',i*96+18).attr('y',37).text(k); });
@@ -2215,7 +2112,6 @@ cmpCard('Sexo e idade', 'Quem tenta e quem morre; a idade em Campinas e no Brasi
   });
 }, `Em Campinas, mulheres são ${P1(C.boletim.tentMulheres/(C.boletim.tentMulheres + C.boletim.tentHomens))} das tentativas notificadas` + (OBITO_F != null ? `, mas só ${P1(OBITO_F)} dos óbitos por suicídio` : '') + `: tentativa e morte contam histórias diferentes. Na idade, Campinas se parece com o Brasil: cerca de um quarto das tentativas é de 10 a 19 anos, e sete em cada dez, de 20 a 59 anos.`,
 'Tentativas: Boletim SISNOV nº 18 (ambos os sexos, residentes). Óbitos: SIM, residentes de Campinas. Brasil: Boletim Epidemiológico nº 33 do Ministério da Saúde (2010–2019), citado pelo boletim de Campinas.');
-/* ---------- comparações com os microdados do DATASUS (pasta analises-datasus) ---------- */
 const DS = DATASUS;
 if(DS){
   const r2 = DS.r02, r3 = DS.r03, A = r2.anos_comuns, per = A[0] + '–' + A[A.length-1];
@@ -2223,12 +2119,11 @@ if(DS){
   const perfil = Object.fromEntries(r2.perfil_sexo.map(d => [d.index, d]));
   const COR_F = 'var(--wine)', COR_C = '#2F4A66', COR_N = '#a8998a';
   const base = (ch, h) => { const w = ch.clientWidth; const svg = d3.select(ch).selectAll('svg').data([0]).join('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h); svg.selectAll('*').remove(); return [svg, w]; };
-  const rotFim = (svg, itens, x, h, mt, mb) => {   // rótulos no fim das linhas, sem sobrepor
+  const rotFim = (svg, itens, x, h, mt, mb) => {
     itens.sort((a,b) => a[0]-b[0]); let ult = -1e9;
     itens.forEach(([y, t]) => { const yy = Math.max(y, ult + 15); ult = yy; svg.append('text').attr('class','lbl').attr('x',x).attr('y',Math.min(yy, h-mb)+4).text(t); });
   };
 
-  // 7. pirâmide
   cmpCard('Outros sistemas', 'Notificações, internações e óbitos: o que cada sistema enxerga', ch => {
     if(!ch.clientWidth) return;
     const niveis = [['Notificações (Sinan)','notificações'],['Internações SUS (SIH)','internações no SUS'],['Óbitos (SIM)','óbitos']];
@@ -2251,7 +2146,6 @@ if(DS){
   }, `Entre ${A[0]} e ${A[A.length-1]}, para cada mulher de Campinas que morreu por suicídio houve ${NF1.format(pir.Mulheres['notificações por óbito'])} notificações de lesão autoprovocada e ${NF1.format(pir.Mulheres['internações por óbito'])} internação no SUS com essa causa registrada. Entre os homens, ${NF1.format(pir.Homens['notificações por óbito'])} notificações por óbito. Mulheres são ${NF.format(Math.round(perfil['Notificações (Sinan)'].Campinas))}% das notificações e ${NF.format(Math.round(perfil['Óbitos (SIM)'].Campinas))}% dos óbitos: tentativa e morte contam histórias diferentes.`,
   'Residentes de Campinas. Sinan: lesão autoprovocada; SIH/SUS: X60–X84 em qualquer diagnóstico, só rede SUS; SIM: causa básica X60–X84. Os sistemas não se cruzam: são volumes de registros, não pessoas.');
 
-  // 8. estado de SP: notificações × óbitos
   const sp = r2.indice['Mulheres residentes no estado de SP'], cp = r2.indice['Mulheres residentes em Campinas'];
   const br = r3.sinan_brasil_por_ano, ult = sp[sp.length-1].ano;
   const media = (arr, k, anos) => Math.round(d3.mean(arr.filter(d => anos.includes(d.ano)), d => d[k]));
@@ -2272,7 +2166,6 @@ if(DS){
   }, `De ${sp[0].ano} a ${ult}, as notificações de mulheres no estado foram de ${NF.format(sp[0]['notificações'])} para ${NF.format(sp[sp.length-1]['notificações'])} (${NF1.format(sp[sp.length-1]['notificações']/sp[0]['notificações'])} vezes); os óbitos por suicídio, de ${NF.format(sp[0]['óbitos'])} para ${NF.format(sp[sp.length-1]['óbitos'])} (${NF1.format(sp[sp.length-1]['óbitos']/sp[0]['óbitos'])} vez). No Brasil, as notificações de mulheres cresceram ${NF1.format(br[br.length-1].F/br[0].F)} vezes. Em Campinas, a média anual foi de ${NF.format(media(cp,'notificações',ini3))} notificações (${ini3[0]}–${ini3[2]}) para ${NF.format(media(cp,'notificações',fim3))} (${fim3[0]}–${fim3[2]}), e a de óbitos, de ${NF.format(media(cp,'óbitos',ini3))} para ${NF.format(media(cp,'óbitos',fim3))}. O aumento de Campinas acompanha o do estado e o do país; boa parte dele deve vir de mais notificação, e não só de mais casos.`,
   `Sinan e SIM, mulheres residentes. ${ult} ainda é preliminar nos dois sistemas.`);
 
-  // 9. municípios
   const T = r2.municipios.tabela, cpn = T.find(d => d.index === '350950'), An = r2.municipios.anos;
   const GSP = new Set(['355030','351880','354870','351380','351300','352250','355280','350570','352940','351500','354780','353440','351060','352310','353060','355250']);
   const cv = v => d3.deviation(v) / d3.mean(v), fora = T.filter(d => !GSP.has(d.index));
@@ -2299,7 +2192,6 @@ if(DS){
   }, `Campinas é a ${cpn.posição}ª de ${T.length} cidades em notificação: ${NF.format(Math.round(cpn.tx_notif))} por 100 mil mulheres por ano, perto da mediana (${NF.format(Math.round(d3.median(T, d => d.tx_notif)))}). A notificação vai de ${NF.format(Math.round(tmin.tx_notif))} (${nome(tmin)}) a ${NF.format(Math.round(tmax.tx_notif))} (${nome(tmax)}). Fora da Grande São Paulo, ela varia entre as cidades ${NF1.format(cvN/cvO)} vezes mais que a taxa de óbito, o que aponta para diferenças na rede que notifica, e não só no sofrimento. Na capital, a taxa de óbito (${NF1.format(cap.tx_obito)}) é uma das mais baixas, o que pode refletir mortes registradas como de intenção indeterminada (ver o último cartão).`,
   'Sinan e SIM por município de residência; IBGE, Censo 2022 (mulheres). Taxas = média anual por 100 mil mulheres. Variação medida pelo coeficiente de variação. Passe o mouse sobre os pontos para ver cada cidade.');
 
-  // 10. painel × Sinan
   const PS = r2.painel_vs_sinan;
   const exc = PS.filter(d => Math.abs(d.painel/d.sinan_notif_campinas - 1) > 0.05);
   cmpCard('Painel × Sinan', 'O painel da Prefeitura e o Sinan contam o mesmo?', ch => {
@@ -2316,7 +2208,6 @@ if(DS){
   }, `Na maior parte dos anos, os dois sistemas ficam a menos de 5% um do outro. As exceções são ${(l => l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.length-1] : l.join(''))(exc.map(d => `${d.ano} (${NF.format(d.painel)} no painel, ${NF.format(d.sinan_notif_campinas)} no Sinan)`))}. O mesmo fenômeno tem números diferentes conforme o sistema, a definição e a data da consulta. O último ano ainda é preliminar no Sinan.`,
   'Mulheres notificadas em Campinas. Painel: violência principal tentativa de suicídio/suicídio. Sinan: lesão autoprovocada (inclui autolesão sem intenção suicida).');
 
-  // 11. campos ignorados
   const CI = r3.campos_ignorados, OV = r3.outras_vezes_por_ano, ov = CI.find(d => d.index === 'Ocorreu outras vezes?');
   cmpCard('Qualidade do registro', 'Fichas de mulheres com o campo em branco ou "ignorado"', ch => {
     if(!ch.clientWidth) return;
@@ -2337,7 +2228,6 @@ if(DS){
   }, `Campinas preenche bem local de ocorrência e raça/cor, mas deixa sem resposta mais campos que o estado. "Ocorreu outras vezes?", que registraria a tentativa anterior (o principal fator de risco), fica vazio em ${NF.format(Math.round(ov.Campinas))}% das fichas, contra ${NF.format(Math.round(ov['Estado de SP']))}% no estado e ${NF.format(Math.round(ov.Brasil))}% no Brasil. De ${OV[0].ano} a ${OV[OV.length-1].ano}, o estado melhorou (de ${NF1.format(OV[0]['Estado de SP'])}% para ${NF1.format(OV[OV.length-1]['Estado de SP'])}%) e Campinas não (de ${NF1.format(OV[0].Campinas)}% para ${NF1.format(OV[OV.length-1].Campinas)}%).`,
   'Sinan, lesão autoprovocada, mulheres, por local de notificação, todos os anos somados. Branco e "ignorado" somados; "não se aplica" fica fora. Rótulo = Campinas.');
 
-  // 12. intenção indeterminada
   const IND = Object.fromEntries(r3.indeterminadas.map(d => [d.sexo, d]));
   cmpCard('Óbitos incertos', 'Mortes de intenção indeterminada para cada 100 suicídios registrados', ch => {
     if(!ch.clientWidth) return;
@@ -2362,7 +2252,6 @@ const TODO_CMP = [
 ];
 TODO_CMP.forEach(([t,s]) => { const li = el('li'); li.append(el('b',null,t), el('span','muted',s)); document.getElementById('todo-cmp').append(li); });
 
-/* ---------- princípios ---------- */
 const PR = [
   {n:1, t:'Examinar o poder', def:'O Feminismo de Dados começa analisando como o poder opera no mundo, e quem ele favorece e desfavorece.',
    q:{quem:'As instituições e os profissionais que fazem os registros: são eles que decidem quais situações entram no SISNOV e como são classificadas. As categorias da ficha e as análises do boletim são definidas por equipes técnicas distantes da experiência das mulheres atendidas.',
@@ -2426,7 +2315,6 @@ const PR = [
 const MATRIZ = [['Estrutural','A lei obriga a notificar violências contra mulheres, crianças e pessoas idosas. Desde 2020, a Lei nº 13.931/2019 também prevê comunicar à polícia os casos de violência contra a mulher atendidos na saúde, o que pode afastar quem não quer envolver a polícia.'],['Disciplinar','A Rede Mário Gatti de urgência é a maior notificadora da cidade: 6.619 das 15.452 notificações de 2019 a 2024. O dado nasce no pronto-socorro, quando a violência já é grave.'],['Hegemônico','Uma cultura que trata a violência doméstica como assunto privado. O próprio boletim descreve as vítimas como "grupos vulneráveis" e informa o vínculo do agressor ("cônjuge"), mas não o sexo dele.'],['Interpessoal','A violência acontece dentro de relações íntimas: entre mulheres de 18 a 59 anos, o principal autor é o cônjuge ou ex-cônjuge, em 42,1% dos casos.']];
 const acc = document.getElementById('pr-acc');
 let mxSel = 0, prOpen = -1;
-/* ícones: do grão (1) ao jardim (7) */
 function growthIcon(svgSel, i){
   const g = svgSel.append('g'), base = 50, stem = '#50722a', leaf = '#50722a';
   const st = (h) => g.append('path').attr('d',`M23,${base} C21,${base-h*0.4} 25,${base-h*0.7} 23,${base-h}`).attr('fill','none').attr('stroke',stem).attr('stroke-width',2.2).attr('stroke-linecap','round');
@@ -2502,10 +2390,8 @@ PR.forEach((p,i) => {
   item.append(head, panel); acc.append(item);
 });
 
-/* ---------- apoio, equipe, fontes ---------- */
 const hg = document.getElementById('help-grid'); if(hg) C.ajuda.forEach(([n,t]) => { const d = el('div','card'); d.append(el('b',null,n), el('span',null,t)); hg.append(d); });
 const eqList = document.getElementById('equipe-list'); if(eqList) C.equipe.forEach(n => { const li = el('li'); txtWithTodo(li, n); eqList.append(li); });
-/* equipe: pétalas em volta das fotos e carrossel do processo */
 document.querySelectorAll('#p-equipe .e-petalas').forEach(s => { const g = d3.select(s); for(let i = 0; i < 20; i++) g.append('ellipse').attr('cx',0).attr('cy',-49).attr('rx',6).attr('ry',11).attr('transform',`rotate(${i*18})`).attr('fill', i % 2 ? '#e9b10d' : '#f2c53d'); });
 (function(){
   const tr = document.querySelector('#p-equipe .e-trilho'); if(!tr) return;
@@ -2534,7 +2420,6 @@ const REFS = [
 REFS.forEach(([t,u]) => { const li = el('li'); if(u){ const a = el('a',null,t); a.href = u; a.rel = 'noopener'; li.append(a); } else li.textContent = t; document.getElementById('refs').append(li); });
 document.getElementById('foot').textContent = `Cristina Oliveira Romanin, Letízia Manuella Serqueira Eugênio e Rogério Matheus Gomes Moura, ${C.disciplina[0]} (${C.disciplina[2]}), em novembro de 2026. Usamos só dados públicos agregados. Se precisar conversar, ligue 188.`;
 
-/* ---------- desenho ---------- */
 function drawVisible(){
   if(curTab === 'inicio') drawHero();
   if(curTab === 'base') drawMedia();

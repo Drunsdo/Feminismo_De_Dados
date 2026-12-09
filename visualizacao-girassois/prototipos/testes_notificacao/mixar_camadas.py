@@ -1,20 +1,3 @@
-"""Protótipo da decisão 8: mistura uma camada de "notificações" ao áudio da TwoTone.
-
-Cada som de notificação toca no instante exato em que uma unidade se completa,
-usando os mesmos tempos do vídeo (função montar de girassois.py):
-  --escala 10 -> 1 som a cada 10 notificações = 1 som por girassol (480 sons)
-  --escala 50 -> 1 som a cada 50 notificações (mesma escala do bordado)
-
-O som de notificação é um arquivo de áudio qualquer (--ping). Para testes internos
-foi usado um som de referência enviado pelo grupo; para a versão pública, deve ser
-trocado por um som original ou licenciado.
-
-Como rodar (na pasta do projeto):
-  python src/mixar_camadas.py --base audio/twotone_2notas_G.wav \
-      --ping audio/referencia/notificacao_teste.wav --escala 10 --ganho-db -15
-  Só a camada de notificação, sem a TwoTone: acrescente --sem-base
-Saídas: saida/mix_escala{N}.wav (ou so_notificacao_escala{N}.wav) e, se existir o vídeo, saida/girassois_mix_escala{N}.mp4
-"""
 import argparse, os, subprocess, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,15 +19,12 @@ def salvar_wav(path, x, sr):
 
 
 def preparar_ping(ping, sr, limiar=0.01):
-    """Corta o silêncio inicial do som, para ele começar exatamente no instante do evento."""
     env = np.abs(ping).max(axis=1)
     ini = int(np.argmax(env > limiar))
     return ping[ini:]
 
 
 def tempos_eventos(dados, escala):
-    """Instantes em que se completa cada grupo de `escala` notificações, ano a ano
-    (mesma lógica dos girassóis: a contagem recomeça a cada ano)."""
     anos, info, _, _ = montar(ler_dados(dados))
     t = []
     for a in anos:
@@ -68,7 +48,7 @@ def main():
 
     base, sr = ler_wav(a.base)
     if a.sem_base:
-        base = np.zeros_like(base)   # mantém a mesma duração (142,5 s) para casar com o vídeo
+        base = np.zeros_like(base)
     ping, sr2 = ler_wav(a.ping)
     assert sr == sr2, 'os dois WAV precisam ter a mesma taxa de amostragem'
     if ping.shape[1] != base.shape[1]:
@@ -84,7 +64,7 @@ def main():
 
     mix = base + camada
     pico = np.abs(mix).max()
-    if pico > 0.98:            # limitador suave: só atua se a soma passar do máximo
+    if pico > 0.98:
         mix = np.tanh(mix / pico * 1.5) / np.tanh(1.5) * 0.98
     os.makedirs(a.saida, exist_ok=True)
     sufixo = f'so_notificacao_escala{a.escala}' if a.sem_base else f'mix_escala{a.escala}'

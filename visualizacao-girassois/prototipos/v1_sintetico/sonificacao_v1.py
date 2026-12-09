@@ -1,53 +1,20 @@
-"""Sonificação das notificações, ano a ano, sincronizada com o vídeo dos girassóis.
-
-Inspiração de projeto: "Two Trains", de Brian Foo (Data-Driven DJ, 2015), em que o
-volume e o número de instrumentos crescem com o dado, a partir de duas planilhas
-(dados + instrumentos), e as mesmas regras valem para a música inteira.
-
-REGRAS (cada uma documentada no relatório, na matriz de decisões):
-  Nível do ano  = média mensal de notificações do ano (total / meses com dados).
-                  Usa-se a média, e não o total, porque 2026 tem dados só até outubro.
-  Volume        = volume percebido proporcional ao nível. Pela lei de Stevens (escala
-                  de sones), o volume percebido dobra a cada +10 dB, então
-                  ganho_dB = 10 * log2(nível / nível_máximo).
-  Altura        = o acorde de dó menor sobe 1 semitom a cada 1/12 da distância entre o
-                  menor e o maior nível (até 1 oitava). Altura e volume sobem juntos
-                  (mapeamento redundante; Peres & Lane).
-  Camadas       = cada camada da planilha config/camadas.csv entra quando o nível do
-                  ano passa do seu limiar ("entra_a_partir_de").
-                  Antes do ganho, cada ano é normalizado para o mesmo volume médio:
-                  assim as camadas mudam a textura e o ganho controla o volume.
-  Batida mensal = um toque suave a cada mês, sempre igual (não carrega dado);
-                  marca a passagem dos meses, como o sol no vídeo.
-  Silêncios     = introdução (2,5 s), noites entre os anos (2 s) e os meses de 2026
-                  ainda sem dados (nov. e dez.).
-
-Os sons das camadas são, por enquanto, sintetizados (provisórios). Para usar uma
-gravação, preencha a coluna "arquivo" da planilha com o caminho de um WAV.
-
-Como rodar (na pasta do projeto):
-  python src/sonificacao.py
-Saídas: saida/sonificacao.wav e saida/girassois_sonificacao.mp4 (se o vídeo existir)
-"""
 import argparse, csv, os, subprocess, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from girassois import ler_dados, montar, caminho_ffmpeg, INTRO, NOITE, MES
 
 SR = 44100
-C3 = 130.81                      # dó 3, em Hz
-ACORDE = [0, 3, 7]               # dó menor: dó, mi bemol, sol (em semitons)
-RMS_ALVO = 0.20                  # volume médio do ano mais alto, antes do ganho
-rng = np.random.default_rng(2017)  # semente fixa: o resultado é sempre o mesmo
+C3 = 130.81
+ACORDE = [0, 3, 7]
+RMS_ALVO = 0.20
+rng = np.random.default_rng(2017)
 
 
-# ------------------------------------------------------------ sons provisórios
 def semitom(f, s):
     return f * 2 ** (s / 12)
 
 
 def oscilador_serrote(f, t, n_harm=14, vib=0.0):
-    """Onda 'de corda' feita por soma de harmônicos (1/n), com vibrato leve."""
     fase_mod = vib * np.sin(2 * np.pi * 5.0 * t)
     y = np.zeros_like(t)
     for n in range(1, n_harm + 1):
@@ -58,7 +25,6 @@ def oscilador_serrote(f, t, n_harm=14, vib=0.0):
 
 
 def voz(f, t, vogal=((800, 80), (1150, 90), (2900, 120))):
-    """Voz cantarolada aproximada: harmônicos de f filtrados pelas formantes da vogal 'a'."""
     vib = 0.006 * np.sin(2 * np.pi * 5.3 * t + rng.uniform(0, 6))
     y = np.zeros_like(t)
     for n in range(1, 40):
@@ -72,7 +38,6 @@ def voz(f, t, vogal=((800, 80), (1150, 90), (2900, 120))):
 
 
 def som_sintetizado(nome, dur, s):
-    """Gera `dur` segundos do som `nome`, transposto `s` semitons. Retorna estéreo."""
     t = np.arange(int(dur * SR)) / SR
     L = np.zeros_like(t); R = np.zeros_like(t)
 
@@ -96,11 +61,10 @@ def som_sintetizado(nome, dur, s):
             trem = 1 + 0.15 * np.sin(2 * np.pi * 4.5 * t + i)
             soma(oscilador_serrote(f, t, 6, 0.004) * trem, 0.25 + 0.25 * i)
     elif nome == 'vibracao':
-        # zumbido grave e áspero, em duas rajadas curtas a cada mês ("bzz-bzz")
         zumbido = np.sign(np.sin(2 * np.pi * 165 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
         fase = (t % MES)
         jan = ((fase < 0.22) | ((fase > 0.32) & (fase < 0.54))).astype(float)
-        jan = np.convolve(jan, np.ones(220) / 220, mode='same')   # bordas suaves
+        jan = np.convolve(jan, np.ones(220) / 220, mode='same')
         soma(zumbido * jan * 0.5, 0.5)
     else:
         raise ValueError(f'som desconhecido: {nome}')
@@ -108,7 +72,6 @@ def som_sintetizado(nome, dur, s):
 
 
 def som_de_arquivo(path, dur, s):
-    """Usa uma gravação: transpõe `s` semitons (reamostragem) e repete até `dur` segundos."""
     w = wave.open(path)
     x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
     x = x.reshape(-1, w.getnchannels())
@@ -123,7 +86,6 @@ def som_de_arquivo(path, dur, s):
 
 
 def batida(dur, n_meses):
-    """Toque suave e sempre igual no início de cada mês (marca o tempo, não carrega dado)."""
     y = np.zeros(int(dur * SR))
     tt = np.arange(int(0.25 * SR)) / SR
     toque = (np.sin(2 * np.pi * 70 * tt) * np.exp(-tt / 0.06)
@@ -143,7 +105,6 @@ def envelope(n, ataque=0.15, queda=0.6):
     return e
 
 
-# ------------------------------------------------------------ montagem
 def ler_camadas(path):
     with open(path, encoding='utf-8') as f:
         return [dict(r, entra_a_partir_de=float(r['entra_a_partir_de']),
@@ -171,15 +132,15 @@ def main():
         n_meses = sum(1 for yy, _, _ in rows if yy == y)
         dur = n_meses * MES
         v = niveis[y]
-        s = round((v - lo) / (hi - lo) * 12)              # semitons acima de dó
-        ganho_db = 10 * np.log2(v / hi)                   # Stevens: +10 dB = dobro do volume
+        s = round((v - lo) / (hi - lo) * 12)
+        ganho_db = 10 * np.log2(v / hi)
         ativas = [c for c in camadas if v >= c['entra_a_partir_de']]
         mix = np.zeros((int(dur * SR), 2))
         for c in ativas:
             som = (som_de_arquivo(c['arquivo'], dur, s) if c['arquivo']
                    else som_sintetizado(c['som'], dur, s))
             mix += som[:len(mix)] * 10 ** (c['volume_db'] / 20)
-        mix *= RMS_ALVO / np.sqrt(np.mean(mix ** 2))      # mesmo volume médio antes do ganho
+        mix *= RMS_ALVO / np.sqrt(np.mean(mix ** 2))
         mix *= 10 ** (ganho_db / 20)
         mix *= envelope(len(mix))[:, None]
         mix += batida(dur, n_meses) * 10 ** (a.batida_db / 20)

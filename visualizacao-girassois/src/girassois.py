@@ -1,42 +1,24 @@
-"""Girassóis: vídeo das notificações de tentativas de suicídio de mulheres em Campinas.
-
-1 dia = 1 ano (o sol nasce em janeiro e se põe em dezembro) · 1 mês = 0,75 s ·
-1 girassol = 10 notificações. O resto que não completa 10 aparece como um broto.
-Duração: abertura 2,5 s + 10 anos x (9 s + 1,25 s de noite) + tela final 6 s = 1:51.
-
-Como rodar (no terminal, na pasta do projeto, com o ambiente ativo):
-  python src/girassois.py                      -> vídeo completo, 2017 a 2026
-  python src/girassois.py --ate-ano 2019       -> só até 2019 (teste rápido)
-  python src/girassois.py --quadro-final       -> uma imagem do campo completo
-  python src/girassois.py --t 60               -> uma imagem do segundo 60
-Os arquivos gerados vão para a pasta saida/.
-"""
 import argparse, bisect, csv, math, os, subprocess
 import numpy as np
 import openpyxl
 from PIL import Image, ImageDraw, ImageFont
 
-# ---------------------------------------------------------------- parâmetros
-W, H, K, FPS = 1920, 1080, 2, 24     # tamanho do vídeo, supersampling, quadros/s
-INTRO, NOITE, MES = 2.5, 1.25, 0.75  # duração (s) da abertura, da noite e de cada mês (anos: 1:45)
-FINAL = 6.0                          # duração (s) da tela final com o contato do CVV
-HORIZ = 330                          # altura do horizonte
-SUN_CX, SUN_RX, SUN_RY = 960, 780, 215    # arco do sol
-X0, DX = 150, 19.4                   # início das fileiras e espaço entre girassóis
-ROW_Y0, ROW_Y1 = 385, 1045           # base da primeira e da última fileira
-BLOOM = 0.55                         # tempo (s) para um girassol abrir
+W, H, K, FPS = 1920, 1080, 2, 24
+INTRO, NOITE, MES = 2.5, 1.25, 0.75
+FINAL = 6.0
+HORIZ = 330
+SUN_CX, SUN_RX, SUN_RY = 960, 780, 215
+X0, DX = 150, 19.4
+ROW_Y0, ROW_Y1 = 385, 1045
+BLOOM = 0.55
 MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
          'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
-# cores
 TERRA_HOR, TERRA_FRENTE, SULCO = (150, 112, 78), (112, 80, 52), (86, 60, 38)
 CAULE, FOLHA = (58, 104, 38), (70, 122, 44)
 PETALA, PETALA_FUNDO, MIOLO = (250, 200, 46), (214, 148, 22), (88, 54, 28)
 CARTAO, TXT, TXT2, LINHA = (251, 246, 232, 252), (58, 40, 22), (118, 94, 64), (226, 212, 186)
 
-# ---------------------------------------------------------------- fontes
-# A fonte Inter (licença SIL OFL 1.1) vem na pasta fontes/ do projeto, para que o vídeo
-# saia igual em qualquer computador. As outras opções são reservas.
 _FONTES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fontes')
 CANDIDATAS = {
     'titulo': [os.path.join(_FONTES, 'InterDisplay-SemiBold.otf'),
@@ -61,7 +43,7 @@ def fonte(tipo, tam):
     return ImageFont.load_default(size=tam)
 
 
-FC_LEG = fonte('medio', 17 * K)      # legenda (desenhada em tamanho dobrado)
+FC_LEG = fonte('medio', 17 * K)
 F_ROW, F_CONT = fonte('medio', 18), fonte('titulo', 20)
 F_MES_SOL, F_TOTAL = fonte('medio', 24), fonte('medio', 22)
 F_CARD1, F_CARD2 = fonte('titulo', 96), fonte('normal', 34)
@@ -72,7 +54,6 @@ def fmt(n):
     return f'{n:,}'.replace(',', '.')
 
 
-# ---------------------------------------------------------------- dados
 def ler_dados(path):
     wb = openpyxl.load_workbook(path, data_only=True)
     ws = wb['Mensal']
@@ -84,11 +65,8 @@ def ler_dados(path):
 
 
 def montar(rows):
-    """Calcula, para cada ano, o momento de cada notificação e de cada girassol."""
     anos = sorted({a for a, _, _ in rows})
     tot = {a: sum(n for y, _, n in rows if y == a) for a in anos}
-    # Brilho do sol = média mensal do ano (não o total), para que 2026, com dados só
-    # até outubro, não pareça menor do que é. É a mesma medida usada no som.
     media = {a: tot[a] / sum(1 for y, _, _ in rows if y == a) for a in anos}
     lo, hi = min(media.values()), max(media.values())
     info, eventos, antes = {}, [], 0
@@ -98,11 +76,11 @@ def montar(rows):
         for m, n in sorted((m, n) for y, m, n in rows if y == a):
             ini = t0 + (m - 1) * MES
             for k in range(n):
-                tk = ini + (k + 0.5) / n * MES     # notificações espalhadas no mês
+                tk = ini + (k + 0.5) / n * MES
                 c += 1
                 tempos.append(tk)
                 broto.append((c % 10) / 10)
-                if c % 10 == 0:                    # a cada 10, um girassol
+                if c % 10 == 0:
                     flores.append(tk)
                     eventos.append({'tempo_s': round(tk, 3), 'ano': a, 'mes': m,
                                     'fileira': i + 1, 'posicao': len(flores),
@@ -118,13 +96,11 @@ def montar(rows):
     return anos, info, eventos, fim
 
 
-# ---------------------------------------------------------------- tempo e luz
 def lerp(a, b, t):
     return tuple(a[j] + (b[j] - a[j]) * t for j in range(3))
 
 
 def estado(t, anos, info):
-    """Ano corrente, posição do sol (0 a 12, em meses) e luz (0 a 1)."""
     for a in anos:
         d = info[a]
         if d['t0'] <= t < d['t0'] + 12 * MES + NOITE:
@@ -157,9 +133,7 @@ def row_s(i):
     return 0.9 + 0.1 * i / 9
 
 
-# ---------------------------------------------------------------- desenho
 def girassol(d, x, y, s, p, tilt, k=K):
-    """Um girassol com base em (x, y); p = quanto já abriu (0 a 1)."""
     p = max(0.0, min(1.0, p))
     Z = k * s
     x, y = x * k, y * k
@@ -186,7 +160,6 @@ def girassol(d, x, y, s, p, tilt, k=K):
 
 
 def broto(d, x, y, s, f, k=K):
-    """Broto com base em (x, y); f = resto acumulado (0 a 1)."""
     if f <= 0:
         return
     Z, f = k * s, max(0.3, f)
@@ -200,12 +173,11 @@ def broto(d, x, y, s, f, k=K):
     d.ellipse([x - rb, y - hs - rb * 1.4, x + rb, y - hs + rb * 0.6], fill=(104, 150, 54))
 
 
-LW, LH = 440, 46                     # tamanho da legenda
-LX, LY = W - 32 - LW, 28              # posição da legenda (canto superior direito)
+LW, LH = 440, 46
+LX, LY = W - 32 - LW, 28
 
 
 def legenda():
-    """Faixa com a escala: girassol = 10, broto = menos de 10."""
     img = Image.new('RGBA', (LW * K, LH * K), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([0, 0, LW * K - 1, LH * K - 1], radius=LH * K // 2, fill=(251, 246, 232, 238))
@@ -220,7 +192,6 @@ LEGENDA = None
 
 
 def texto_sombra(d, xy, txt, font, cor, alpha=255, anchor='la'):
-    """Texto claro com uma sombra leve, para ler sobre o céu."""
     d.text((xy[0] + 1, xy[1] + 2), txt, font=font, fill=(20, 24, 40, int(alpha * 0.45)), anchor=anchor)
     d.text(xy, txt, font=font, fill=cor + (alpha,), anchor=anchor)
 
@@ -231,7 +202,6 @@ def quadro(t, anos, info, fim):
     img = ceu(L, I)
     frame = Image.fromarray(img.clip(0, 255).astype(np.uint8))
 
-    # sol e brilho (a intensidade acompanha o total do ano)
     sunx, sol = None, None
     if u is not None:
         ang = math.pi * u / 12
@@ -250,7 +220,6 @@ def quadro(t, anos, info, fim):
         frame = Image.fromarray(arr)
         sol = (sunx, suny, r)
 
-    # campo, desenhado em tamanho dobrado e reduzido depois (mais nítido)
     big = frame.resize((W * K, H * K), Image.BILINEAR)
     d = ImageDraw.Draw(big)
     for a in anos:
@@ -272,29 +241,28 @@ def quadro(t, anos, info, fim):
         di['_cont'] = (k, X0 + n * DX + 16, y)
     frame = big.resize((W, H), Image.LANCZOS)
 
-    # o campo escurece à noite
     arr = np.array(frame).astype(float)
     arr[HORIZ:] *= 0.38 + 0.62 * L
     frame = Image.fromarray(arr.clip(0, 255).astype(np.uint8)).convert('RGBA')
 
     over = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(over)
-    for a in anos:                                   # ano à esquerda, contador na ponta
+    for a in anos:
         if t >= info[a]['t0']:
             yr = row_y(info[a]['i']) - 24
-            rotulo = f'{a}*' if info[a]['parcial'] else str(a)    # * = ano com dados parciais
+            rotulo = f'{a}*' if info[a]['parcial'] else str(a)
             d.text((X0 - 22, yr), rotulo, font=F_ROW, fill=(247, 238, 218, 235), anchor='rm')
             k, xc, _ = info[a]['_cont']
             if k:
                 d.text((xc, yr), fmt(k), font=F_CONT, fill=(252, 238, 200, 245), anchor='lm')
-    if sol is not None:                              # o mês acompanha o sol
+    if sol is not None:
         texto_sombra(d, (sol[0], sol[1] - sol[2] - 22), MESES[min(11, int(u))], F_MES_SOL,
                      (255, 255, 255), int(255 * min(1.0, 0.4 + L)), anchor='mb')
-    if a_cur:                                        # total acumulado desde 2017
+    if a_cur:
         di = info[a_cur]
         n_tot = di['antes'] + bisect.bisect_right(di['tempos'], t)
         texto_sombra(d, (36, 34), f'Notificações desde 2017: {fmt(n_tot)}', F_TOTAL, (255, 255, 255))
-    for a in anos:                                   # nota do ano parcial, sob a legenda
+    for a in anos:
         if info[a]['parcial'] and t >= info[a]['t0']:
             texto_sombra(d, (W - 36, LY + LH + 22), f"*{a}: dados até {MESES[info[a]['meses'] - 1]}",
                          F_NOTA, (255, 255, 255), 225, anchor='rm')
@@ -304,7 +272,6 @@ def quadro(t, anos, info, fim):
         LEGENDA = legenda()
     frame.alpha_composite(LEGENDA, (LX, LY))
 
-    # textos da abertura e das noites
     card = None
     if t < INTRO:
         card = ('Campinas, 2017–2026', 'Tentativas de suicídio de mulheres notificadas · 1 dia = 1 ano',
@@ -326,7 +293,6 @@ def quadro(t, anos, info, fim):
             dd.text((cx, 284), card[3], font=F_NOTA, fill=(236, 230, 210, A), anchor='mm')
         frame = Image.alpha_composite(frame, ov)
 
-    # tela final: onde buscar ajuda (diretrizes da OMS para comunicação sobre suicídio)
     t_final = fim - FINAL
     if t >= t_final:
         f = min(1.0, (t - t_final) / 0.8)
@@ -344,9 +310,7 @@ def quadro(t, anos, info, fim):
     return frame.convert('RGB')
 
 
-# ---------------------------------------------------------------- vídeo
 def caminho_ffmpeg():
-    """Usa o ffmpeg que vem com o pacote imageio-ffmpeg; se não houver, o do sistema."""
     try:
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()

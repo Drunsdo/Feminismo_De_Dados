@@ -1,11 +1,3 @@
-"""Gera uma versão do mapa em arquivo único (HTML com os dados e o D3 embutidos).
-
-Uso (na pasta do mapa):
-    python gerar_arquivo_unico.py
-
-Resultado: mapa_arquivo_unico.html, que abre direto no navegador, sem servidor e sem
-internet. A versão publicada no GitHub Pages continua sendo index.html, que lê a pasta dados/.
-"""
 import json
 from pathlib import Path
 

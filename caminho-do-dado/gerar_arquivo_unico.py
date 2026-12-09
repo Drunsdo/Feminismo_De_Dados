@@ -1,12 +1,3 @@
-"""Gera uma versão do tabuleiro em arquivo único (HTML com o CSV embutido).
-
-Uso (na pasta do tabuleiro):
-    python gerar_arquivo_unico.py
-
-Resultado: tabuleiro_arquivo_unico.html, que abre direto no navegador,
-sem servidor. A versão publicada no GitHub Pages continua sendo index.html,
-que lê casas.csv.
-"""
 from pathlib import Path
 
 pasta = Path(__file__).resolve().parent

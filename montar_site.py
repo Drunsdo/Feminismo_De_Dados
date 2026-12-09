@@ -1,22 +1,3 @@
-"""Monta o site integrado "Trazer à luz" (index.html) a partir das pastas do repositório.
-
-Cada parte do projeto vive na sua própria pasta e funciona sozinha. Este script junta as
-partes num único arquivo HTML, que abre com dois cliques, sem servidor e sem internet
-(o vídeo do YouTube é a única exceção):
-
-    caminho-do-dado/   index.html + casas.csv          -> aba "O caminho do dado"
-    girassol-dss/      index.html + determinantes.csv  -> aba "Determinantes"
-    mapa-campinas/     dados/*.geojson + *.csv         -> mapa da aba "A história"
-    analises-datasus/  resultados/*.json               -> cartões 7 a 12 da aba "Comparações"
-    site/              modelo.html, dados_planilha.json e d3.v7.min.js
-    midia/             girassois_sonificacao.mp4 (opcional; sem ele o site usa o YouTube)
-
-Uso, na pasta raiz do repositório (só usa a biblioteca padrão do Python):
-    python montar_site.py
-
-Mudou um texto do tabuleiro ou do girassol, ou um número do mapa? Edite o arquivo na pasta
-da parte e rode o script de novo. Não edite o index.html da raiz à mão: ele é gerado.
-"""
 import json
 import math
 import re
@@ -31,7 +12,6 @@ def ler(caminho):
 
 
 def trocar(texto, antigo, novo, vezes=1):
-    """Troca com conferência: se o trecho não existir, a parte mudou e o script avisa."""
     n = texto.count(antigo)
     if n != vezes:
         raise SystemExit(f"Esperava {vezes} ocorrência(s) de {antigo[:70]!r} e achei {n}. "
@@ -40,8 +20,6 @@ def trocar(texto, antigo, novo, vezes=1):
 
 
 def escopar_css(css, prefixo, raiz_dentro):
-    """Prefixa cada seletor (ex.: '.casa' -> '#p-caminho .casa') para o estilo de uma parte
-    não vazar para o resto do site."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
     def pref(seletores):
@@ -83,8 +61,6 @@ def escopar_css(css, prefixo, raiz_dentro):
 
 
 def prefixar_arquivos(csv, pasta):
-    """Links para arquivos da própria pasta (ex.: boletim.pdf#page=5) passam a apontar
-    para pasta/boletim.pdf, porque o site fica na raiz."""
     return re.sub(r"(?<=;)(?!https?:|mailto:|#|/)([\w.\-]+\.(?:pdf|png|jpe?g|csv|html?)(?:#[^;\r\n]*)?)(?=;|\r?$)",
                   lambda m: f"{pasta}/{m.group(1)}", csv, flags=re.M)
 
@@ -95,7 +71,6 @@ def partes_da_pagina(html):
     return css, corpo
 
 
-# ------------------------------------------------------------------ caminho do dado
 def caminho_do_dado():
     pasta = "caminho-do-dado"
     html, csv = ler(f"{pasta}/index.html"), ler(f"{pasta}/casas.csv")
@@ -107,7 +82,6 @@ def caminho_do_dado():
     css += ("\n#p-caminho #painel h3{font-family:var(--sans)}"
             "\n#p-caminho .cd{background:transparent;color:var(--texto)}"
             "\n#p-caminho .cd h1{font-family:var(--display)}"
-            # no site há o menu fixo no alto: o tabuleiro para logo abaixo dele
             "\n#p-caminho{--topo:calc(var(--altura-menu, 64px) + 10px)}")
     corpo = trocar(corpo, "<h1>O caminho do dado</h1>", '<span class="tag">do atendimento ao painel</span>\n  <h1>O caminho do dado</h1>')
     csv = prefixar_arquivos(csv, pasta)
@@ -118,13 +92,11 @@ def caminho_do_dado():
     return css, corpo, js
 
 
-# ------------------------------------------------------------------ girassol dos determinantes
 def girassol_dss():
     pasta = "girassol-dss"
     html, csv = ler(f"{pasta}/index.html"), ler(f"{pasta}/determinantes.csv")
     css, corpo = partes_da_pagina(html)
     script = re.search(r'<script type="text/plain" id="dados-embutidos"></script>\s*<script>(.*?)</script>', html, re.S).group(1)
-    # o tabuleiro já usa ids como "painel" e "flor"; aqui eles ganham o prefixo dss-
     css = css.replace("#painel", "#dss-painel").replace("svg#flor", "svg#dss-flor")
     css = escopar_css(css, "#p-dss", ".dss")
     css = css.replace("@keyframes abrir", "@keyframes dssAbrir").replace("animation:abrir ", "animation:dssAbrir ")
@@ -155,7 +127,6 @@ def girassol_dss():
     return css, corpo, js
 
 
-# ------------------------------------------------------------------ mapa
 def mapa():
     pasta = RAIZ / "mapa-campinas" / "dados"
     mun = json.loads((pasta / "limite_municipio_campinas.geojson").read_text(encoding="utf-8"))
@@ -164,7 +135,7 @@ def mapa():
     lon0 = sum(p[0] for p in anel) / len(anel)
     lat0 = sum(p[1] for p in anel) / len(anel)
     k, c = math.pi / 180 * 6371, math.cos(math.radians(lat0))
-    km = lambda p: [round((p[0] - lon0) * k * c, 2), round((p[1] - lat0) * k, 2)]   # coordenadas planas em km
+    km = lambda p: [round((p[0] - lon0) * k * c, 2), round((p[1] - lat0) * k, 2)]
     geo = {"distritos": {}, "municipio": [km(p) for p in anel], "labels": {}}
     for f in dist["features"]:
         n = f["properties"]["distrito"]
@@ -183,7 +154,6 @@ def mapa():
     return geo, "[\n    " + ",\n    ".join(distritos) + "\n  ]"
 
 
-# ------------------------------------------------------------------ análises do DATASUS
 def datasus():
     pasta = RAIZ / "analises-datasus" / "resultados"
     arqs = {"r02": pasta / "resultados_02.json", "r03": pasta / "resultados_03.json"}
@@ -193,7 +163,6 @@ def datasus():
     return {k: json.loads(a.read_text(encoding="utf-8")) for k, a in arqs.items()}
 
 
-# ------------------------------------------------------------------ montagem
 def montar():
     t = ler("site/modelo.html")
     css_cd, html_cd, js_cd = caminho_do_dado()
